@@ -192,12 +192,15 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import {
  getAuth,
  GoogleAuthProvider,
- signInWithPopup,
+ signInWithRedirect,
+ getRedirectResult,
  onAuthStateChanged,
+ setPersistence,
+ browserLocalPersistence,
  signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-/* Same Firebase project used by BD TOP UP */
+/* Firebase project */
 const firebaseConfig = {
  apiKey: "AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
  authDomain: "bd-top-up-7cc7b.firebaseapp.com",
@@ -219,129 +222,168 @@ provider.setCustomParameters({
 const $ = id => document.getElementById(id);
 const loginBtn = $("googleLoginBtn");
 
-function showNote(message,isError=true){
- $("loginNote").textContent=message;
- $("loginNote").style.color=isError?"#ffb7c5":"#a7f3c0";
+function showNote(message, isError = true) {
+ $("loginNote").textContent = message;
+ $("loginNote").style.color =
+  isError ? "#ffb7c5" : "#a7f3c0";
 }
 
-function showApp(user){
+function showApp(user) {
  $("loginScreen").classList.add("hidden");
  $("bottomNav").classList.remove("hidden");
 
- const name=user.displayName||"VYRO USER";
- const photo=user.photoURL||"";
+ const name = user.displayName || "VYRO USER";
+ const photo = user.photoURL || "";
 
- $("profileName").textContent=name;
- $("profileHandle").textContent="@vyro_"+user.uid.slice(0,7);
- $("profileEmail").textContent=user.email||"";
- $("feedName").textContent="@"+name.toLowerCase().replace(/\s+/g,"_");
+ $("profileName").textContent = name;
+ $("profileHandle").textContent =
+  "@vyro_" + user.uid.slice(0, 7);
+ $("profileEmail").textContent = user.email || "";
 
- if(photo){
-  const img=document.createElement("img");
-  img.src=photo;
-  img.alt="Profile photo";
+ $("feedName").textContent =
+  "@" + name.toLowerCase().replace(/\s+/g, "_");
+
+ if (photo) {
+  const img = document.createElement("img");
+  img.src = photo;
+  img.alt = "Profile photo";
   $("profilePic").replaceChildren(img);
 
-  const avatar=document.createElement("img");
-  avatar.src=photo;
-  avatar.alt="";
+  const avatar = document.createElement("img");
+  avatar.src = photo;
+  avatar.alt = "";
   $("feedAvatar").replaceChildren(avatar);
- }else{
-  $("profilePic").textContent=name.charAt(0).toUpperCase();
-  $("feedAvatar").textContent=name.charAt(0).toUpperCase();
+ } else {
+  $("profilePic").textContent =
+   name.charAt(0).toUpperCase();
+  $("feedAvatar").textContent =
+   name.charAt(0).toUpperCase();
  }
 }
 
-function showLogin(){
+function showLogin() {
  $("loginScreen").classList.remove("hidden");
  $("bottomNav").classList.add("hidden");
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+ document.querySelectorAll(".page").forEach(page => {
+  page.classList.remove("active");
+ });
+
  $("home").classList.add("active");
 }
 
-loginBtn.addEventListener("click",async()=>{
- loginBtn.disabled=true;
- loginBtn.textContent="Signing in...";
+async function startApp() {
+ try {
+  await setPersistence(auth, browserLocalPersistence);
 
- try{
-  await signInWithPopup(auth,provider);
- }catch(error){
-  console.error("Google Login Error:",error);
-  showNote("Google Login Error: "+error.message);
-  loginBtn.disabled=false;
-  loginBtn.innerHTML='<span class="google-g">G</span> Continue with Google';
+  const result = await getRedirectResult(auth);
+
+  if (result && result.user) {
+   console.log("Google login successful:", result.user.email);
+  }
+ } catch (error) {
+  console.error("Google Redirect Error:", error);
+  showNote("Login Error: " + error.message);
+ }
+
+ onAuthStateChanged(auth, user => {
+  if (user) {
+   showApp(user);
+  } else {
+   showLogin();
+  }
+ });
+}
+
+loginBtn.addEventListener("click", async () => {
+ loginBtn.disabled = true;
+ loginBtn.textContent = "Opening Google...";
+
+ try {
+  await setPersistence(auth, browserLocalPersistence);
+  await signInWithRedirect(auth, provider);
+ } catch (error) {
+  console.error("Google Login Error:", error);
+  showNote("Login Error: " + error.message);
+
+  loginBtn.disabled = false;
+  loginBtn.innerHTML =
+   '<span class="google-g">G</span> Continue with Google';
  }
 });
 
-onAuthStateChanged(auth,user=>{
- if(user) showApp(user);
- else showLogin();
-});
-
-window.logout=async function(){
- try{
+window.logout = async function () {
+ try {
   await signOut(auth);
   showLogin();
- }catch(error){
-  alert("Logout Error: "+error.message);
+ } catch (error) {
+  alert("Logout Error: " + error.message);
  }
 };
 
-window.goPage=function(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $(id).classList.add("active");
-
- document.querySelectorAll(".nav").forEach(n=>{
-  n.classList.toggle("active",n.dataset.page===id);
+window.goPage = function (id) {
+ document.querySelectorAll(".page").forEach(page => {
+  page.classList.remove("active");
  });
 
- $("profileMenu").style.display="none";
+ $(id).classList.add("active");
+
+ document.querySelectorAll(".nav").forEach(nav => {
+  nav.classList.toggle("active", nav.dataset.page === id);
+ });
+
+ $("profileMenu").style.display = "none";
 };
 
-let likes=0;
+let likes = 0;
 
-window.likeVideo=function(){
+window.likeVideo = function () {
  likes++;
- $("likeCount").textContent=likes;
+ $("likeCount").textContent = likes;
 };
 
-window.shareApp=function(){
- if(navigator.share){
+window.shareApp = function () {
+ if (navigator.share) {
   navigator.share({
-   title:"VYRO",
-   text:"Check out VYRO!",
-   url:location.href
-  }).catch(()=>{});
- }else if(navigator.clipboard){
+   title: "VYRO",
+   text: "Check out VYRO!",
+   url: location.href
+  }).catch(() => {});
+ } else if (navigator.clipboard) {
   navigator.clipboard.writeText(location.href)
-   .then(()=>alert("VYRO link copied!"));
- }else{
+   .then(() => alert("VYRO link copied!"));
+ } else {
   alert(location.href);
  }
 };
 
-window.previewVideo=function(event){
- const file=event.target.files[0];
- if(!file)return;
+window.previewVideo = function (event) {
+ const file = event.target.files[0];
+ if (!file) return;
 
- const url=URL.createObjectURL(file);
- $("uploadPreview").src=url;
- $("uploadPreview").style.display="block";
- $("uploadPlaceholder").style.display="none";
- $("uploadPreview").play().catch(()=>{});
+ const url = URL.createObjectURL(file);
+
+ $("uploadPreview").src = url;
+ $("uploadPreview").style.display = "block";
+ $("uploadPlaceholder").style.display = "none";
+
+ $("uploadPreview").play().catch(() => {});
 
  alert("Preview ready. Online video publishing is not connected yet.");
 };
 
-window.toggleMenu=function(){
- const menu=$("profileMenu");
- menu.style.display=menu.style.display==="block"?"none":"block";
+window.toggleMenu = function () {
+ const menu = $("profileMenu");
+ menu.style.display =
+  menu.style.display === "block" ? "none" : "block";
 };
 
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
+startApp();
+
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", () => {
   navigator.serviceWorker.register("./pwabuilder-sw%20(2).js")
-   .catch(error=>console.log("Service Worker Error:",error));
+   .catch(error => console.log("Service Worker Error:", error));
  });
 }
 </script>
