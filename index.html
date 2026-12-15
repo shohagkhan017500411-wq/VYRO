@@ -103,28 +103,47 @@ button{border:0;cursor:pointer}
   background: #080808;
 }
 
-/* Header row */
-#home .home-top > .top-header {
+#home .top-header {
+  height: 58px;
+  padding: 0 17px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-/* Fixed category tabs */
-#home .home-tabs {
-  position: sticky;
-  top: 0;
-  z-index: 99;
-  display: flex;
-  justify-content: space-around;
-  background: #080808;
+#home .search-btn {
+  border: 0;
+  background: none;
+  color: white;
+  font-size: 30px;
+  padding: 5px 10px;
+  cursor: pointer;
 }
 
-/* Video feed */
+#home .home-tabs {
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: #080808;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#home .home-tabs span {
+  color: #999;
+}
+
+#home .home-tabs .selected {
+  color: white;
+  border-bottom: 2px solid #ff315d;
+  padding-bottom: 8px;
+}
+
 #home #feedList {
   position: relative;
   width: 100%;
-} 
+ }
 </style>
 </head>
 <body>
