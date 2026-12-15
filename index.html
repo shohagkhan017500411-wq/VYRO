@@ -577,7 +577,51 @@ async function loadFeed(user){
    const caption=document.createElement("p");
    caption.textContent=item.caption||"";
 
-   info.append(creator,caption);
+   info.append(creator,caption); 
+ const actions=document.createElement("div");
+   actions.className="video-actions";
+
+   function addAction(icon,label,click){
+     const btn=document.createElement("button");
+     btn.className="video-action";
+     btn.innerHTML=`<span>${icon}</span><small>${label}</small>`;
+     btn.onclick=click;
+     actions.appendChild(btn);
+     return btn;
+   }
+
+   addAction("👤","Profile",()=>{
+     goPage("profile");
+   });
+
+   const likeBtn=addAction("❤️","Like",()=>{
+     liked=!liked;
+     likeBtn.classList.toggle("liked",liked);
+     likeBtn.querySelector("span").textContent=liked?"❤️":"🤍";
+   });
+   let liked=false;
+
+   addAction("💬","Comment",()=>{
+     const comment=prompt("Write your comment:");
+     if(comment && comment.trim()){
+       alert("Comment: "+comment);
+     }
+   });
+
+   addAction("↗🛳️","Share",()=>{
+     const url=item.video_url || location.href;
+     if(navigator.share){
+       navigator.share({title:"VYRO",text:item.caption||"Watch this video",url:url}).catch(()=>{});
+     }else if(navigator.clipboard){
+       navigator.clipboard.writeText(url).then(()=>alert("Video link copied"));
+     }
+   });
+
+   addAction("🎵","Music",()=>{
+     video.muted=!video.muted;
+   });
+
+   stage.appendChild(actions);
    stage.append(video,info);
    list.append(stage);
 
