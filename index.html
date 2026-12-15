@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VYRO</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:white;font-family:Arial,sans-serif}
+.app{height:100dvh;max-width:500px;margin:auto;position:relative;background:#111;overflow:hidden}
+header{position:absolute;top:0;left:0;width:100%;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:18px}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px;color:#ff315d}
+.tabs{display:flex;gap:18px;font-weight:bold}
+.tabs span{opacity:.65}
+.tabs .active{opacity:1;border-bottom:2px solid white;padding-bottom:5px}
+.video{height:100%;width:100%;position:relative;background:linear-gradient(145deg,#25213d,#101010 55%,#43202c);display:flex;align-items:center;justify-content:center}
+.video video{width:100%;height:100%;object-fit:cover}
+.placeholder{font-size:42px;font-weight:900;letter-spacing:5px;color:#ffffff20}
+.side{position:absolute;right:12px;bottom:105px;display:flex;flex-direction:column;gap:24px;align-items:center}
+.action{font-size:27px;text-align:center;cursor:pointer}
+.action small{display:block;font-size:12px;margin-top:4px}
+.avatar{width:48px;height:48px;border-radius:50%;border:2px solid white;background:#ff315d;display:grid;place-items:center;font-weight:bold}
+.follow{background:#ff315d;border-radius:50%;font-size:17px;padding:2px 6px;margin-top:-13px}
+.info{position:absolute;left:14px;bottom:92px;right:85px}
+.info h3{font-size:16px;margin-bottom:8px}
+.info p{font-size:14px;line-height:1.4}
+.bottom{position:absolute;bottom:0;left:0;width:100%;height:65px;background:#080808;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #333;z-index:6}
+.nav{text-align:center;font-size:22px;cursor:pointer}
+.nav small{display:block;font-size:10px;margin-top:4px}
+.upload{background:white;color:black;border-radius:8px;padding:0 12px;font-size:27px}
+button{border:0}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">VYRO</div>
+<div class="tabs"><span>Following</span><span class="active">For You</span></div>
+</header>
+
+<div class="video" id="videoArea">
+<div class="placeholder">VYRO</div>
+<video id="player" controls playsinline style="display:none"></video>
+</div>
+
+<div class="side">
+<div class="avatar">V</div>
+<div class="follow">+</div>
+<div class="action" onclick="like()">❤️<small id="likes">0</small></div>
+<div class="action" onclick="comment()">💬<small>Comment</small></div>
+<div class="action" onclick="share()">↗️<small>Share</small></div>
+</div>
+
+<div class="info">
+<h3>@vyro_creator</h3>
+<p>Welcome to VYRO! ✨ Your world, your videos. #VYRO</p>
+</div>
+
+<div class="bottom">
+<div class="nav">⌂<small>Home</small></div>
+<div class="nav">♧<small>Friends</small></div>
+<div class="nav upload" onclick="document.getElementById('upload').click()">+</div>
+<div class="nav">✉<small>Inbox</small></div>
+<div class="nav">👤<small>Profile</small></div>
+</div>
+<input type="file" id="upload" accept="video/*" hidden onchange="loadVideo(event)">
+</div>
+
+<script>
+let count=0;
+function like(){
+count++;
+document.getElementById('likes').innerText=count;
+}
+function comment(){
+alert('Comments feature coming soon!');
+}
+function share(){
+if(navigator.share){
+navigator.share({title:'VYRO',text:'Check out VYRO!'});
+}else{
+alert('Welcome to VYRO!');
+}
+}
+function loadVideo(event){
+const file=event.target.files[0];
+if(!file)return;
+const player=document.getElementById('player');
+player.src=URL.createObjectURL(file);
+player.style.display='block';
+document.querySelector('.placeholder').style.display='none';
+player.play();
+}
+</script>
+</body>
+</html>
