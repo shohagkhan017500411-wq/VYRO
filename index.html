@@ -25,11 +25,11 @@ button{border:0;cursor:pointer}
 .hidden{display:none!important}
 .video-stage{height:calc(100dvh - 65px);min-height:500px;position:relative;background:#111;overflow:hidden}
 .video-stage video{width:100%;height:100%;object-fit:cover}
-.video-header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px;background:linear-gradient(#0008,transparent)}
+.video-header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px;background:linear-gradient(#0008,transparent);pointer-events:none}
 .video-tabs{display:flex;gap:18px;font-size:15px;font-weight:bold}
 .video-tabs span{color:#aaa}
 .video-tabs .selected{color:white;border-bottom:2px solid white;padding-bottom:6px}
-.video-info{position:absolute;left:14px;right:20px;bottom:25px;text-shadow:0 1px 5px #000}
+.video-info{position:absolute;left:14px;right:20px;bottom:25px;text-shadow:0 1px 5px #000;pointer-events:none}
 .video-info h3{font-size:15px;margin-bottom:8px}
 .video-info p{font-size:13px;line-height:1.4;white-space:pre-wrap}
 .video-placeholder{height:100%;display:grid;place-items:center;font-size:50px;font-weight:900;letter-spacing:7px;color:#ffffff30;background:linear-gradient(145deg,#25213d,#101010 55%,#43202c)}
@@ -169,7 +169,6 @@ import {
  onAuthStateChanged,setPersistence,browserLocalPersistence,signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-/* Firebase configuration */
 const firebaseConfig={
  apiKey:"AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
  authDomain:"bd-top-up-7cc7b.firebaseapp.com",
@@ -180,7 +179,6 @@ const firebaseConfig={
  measurementId:"G-H6S8HE3CNV"
 };
 
-/* Supabase Edge Function */
 const UPLOAD_ENDPOINT="https://gkpcyicpssvjaguwpufh.supabase.co/functions/v1/vyro-upload";
 
 const app=initializeApp(firebaseConfig);
@@ -268,6 +266,14 @@ window.goPage=id=>{
   n.classList.toggle("active",n.dataset.page===id);
  });
  $("profileMenu").style.display="none";
+
+ // Home থেকে অন্য পেজে গেলে সব Feed ভিডিও Pause ও Mute
+ if(id!=="home"){
+  document.querySelectorAll("#feedList video").forEach(video=>{
+   video.pause();
+   video.muted=true;
+  });
+ }
 };
 
 window.toggleMenu=()=>{
@@ -369,7 +375,7 @@ window.publishVideo=async()=>{
  }
 };
 
-/* Load public feed */
+/* Load public feed with one active video sound */
 async function loadFeed(user){
  try{
   const token=await user.getIdToken();
@@ -392,6 +398,31 @@ async function loadFeed(user){
    return;
   }
 
+  // ভিডিও স্ক্রল করে সামনে এলে সেটি চালু হবে
+  const observer=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    const video=entry.target;
+
+    if(entry.isIntersecting && entry.intersectionRatio>=0.75){
+     document.querySelectorAll("#feedList video").forEach(other=>{
+      if(other!==video){
+       other.pause();
+       other.muted=true;
+      }
+     });
+
+     video.muted=false;
+     video.play().catch(()=>{
+      // Browser sound autoplay আটকালে ভিডিও ট্যাপ করে চালু করতে হবে
+     });
+
+    }else{
+     video.pause();
+     video.muted=true;
+    }
+   });
+  },{threshold:[0,0.75]});
+
   data.videos.forEach(item=>{
    const stage=document.createElement("div");
    stage.className="video-stage";
@@ -400,16 +431,26 @@ async function loadFeed(user){
    video.src=item.video_url;
    video.playsInline=true;
    video.loop=true;
-   video.autoplay = false;
-video.muted = false;
-video.controls = false;
-video.preload = "metadata";
+   video.autoplay=false;
+   video.muted=true;
+   video.controls=false;
+   video.preload="metadata";
 
-// ভিডিওতে একবার ট্যাপ করলে সাউন্ডসহ চলবে
-video.addEventListener("click", () => {
-  video.muted = false;
-  video.play().catch(() => {});
-});
+   // ভিডিওতে ট্যাপ করলে Play অথবা Pause
+   video.addEventListener("click",()=>{
+    if(video.paused){
+     document.querySelectorAll("#feedList video").forEach(other=>{
+      if(other!==video){
+       other.pause();
+       other.muted=true;
+      }
+     });
+     video.muted=false;
+     video.play().catch(()=>{});
+    }else{
+     video.pause();
+    }
+   });
 
    const header=document.createElement("div");
    header.className="video-header";
@@ -440,6 +481,8 @@ video.addEventListener("click", () => {
    info.append(creator,caption);
    stage.append(video,header,info);
    list.append(stage);
+
+   observer.observe(video);
   });
 
  }catch(error){
