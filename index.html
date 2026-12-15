@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,7 +13,8 @@ button,input,textarea{font:inherit}
 button{border:0;cursor:pointer}
 .app{max-width:500px;height:100dvh;margin:auto;background:#080808;position:relative;overflow:hidden}
 .page{position:absolute;inset:0 0 65px;display:none;overflow:auto}
-.page.active{display:block}
+.page.active{display:block}  
+ /* TikTok style vertical feed */
 #home{
   overflow-y:auto;
   overflow-x:hidden;
@@ -22,8 +24,12 @@ button{border:0;cursor:pointer}
   -webkit-overflow-scrolling:touch;
 }
 #home::-webkit-scrollbar{display:none}
-#feedList{display:flex;flex-direction:column;width:100%}
-.header{height:62px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;background:#080808;z-index:5}
+#feedList{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+}
+.header{height:62px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#080808;z-index:5}
 .logo{font-size:27px;font-weight:900;letter-spacing:2px;color:#ff315d}
 .heading{font-size:23px;font-weight:800;padding:14px 17px}
 .bottom{position:absolute;bottom:0;left:0;width:100%;height:65px;background:#080808;border-top:1px solid #292929;display:flex;align-items:center;justify-content:space-around;z-index:10}
@@ -32,18 +38,10 @@ button{border:0;cursor:pointer}
 .nav.active{color:white}
 .nav.upload-nav{color:#ff315d;font-size:28px}
 .hidden{display:none!important}
-
-/* Fixed Home Header and Categories */
-.home-top{position:sticky;top:0;z-index:8;background:#080808}
-.home-tabs{height:42px;display:flex;align-items:center;justify-content:center;gap:22px;background:#080808}
-.home-tab{background:none;color:#999;font-size:15px;font-weight:700;padding:9px 2px 8px;border-bottom:2px solid transparent}
-.home-tab.active{color:#fff;border-bottom-color:#fff}
-
-/* Vertical Video Feed */
 .video-stage{
-  height:calc(100dvh - 65px - 104px);
-  min-height:calc(100dvh - 65px - 104px);
-  flex:0 0 calc(100dvh - 65px - 104px);
+  height:calc(100dvh - 65px);
+  min-height:calc(100dvh - 65px);
+  flex:0 0 calc(100dvh - 65px);
   position:relative;
   background:#111;
   overflow:hidden;
@@ -51,6 +49,10 @@ button{border:0;cursor:pointer}
   scroll-snap-stop:always;
 }
 .video-stage video{width:100%;height:100%;object-fit:cover}
+.video-header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px;background:linear-gradient(#0008,transparent);pointer-events:none}
+.video-tabs{display:flex;gap:18px;font-size:15px;font-weight:bold}
+.video-tabs span{color:#aaa}
+.video-tabs .selected{color:white;border-bottom:2px solid white;padding-bottom:6px}
 .video-info{position:absolute;left:14px;right:20px;bottom:25px;text-shadow:0 1px 5px #000;pointer-events:none}
 .video-info h3{font-size:15px;margin-bottom:8px}
 .video-info p{font-size:13px;line-height:1.4;white-space:pre-wrap}
@@ -98,17 +100,6 @@ button{border:0;cursor:pointer}
 <div class="app">
 
 <section class="page active" id="home">
- <div class="home-top">
-  <div class="header">
-   <div class="logo">VYRO</div>
-   <button style="background:none;color:white;font-size:22px" aria-label="Search">⌕</button>
-  </div>
-  <div class="home-tabs" role="tablist" aria-label="Home categories">
-   <button class="home-tab active" type="button" aria-selected="true">For You</button>
-   <button class="home-tab" type="button" aria-selected="false">Following</button>
-   <button class="home-tab" type="button" aria-selected="false">Product</button>
-  </div>
- </div>
  <div id="feedList">
   <div class="video-stage"><div class="video-placeholder">VYRO</div></div>
  </div>
@@ -300,6 +291,7 @@ window.goPage=id=>{
  });
  $("profileMenu").style.display="none";
 
+ // Home থেকে অন্য পেজে গেলে সব Feed ভিডিও Pause ও Mute
  if(id!=="home"){
   document.querySelectorAll("#feedList video").forEach(video=>{
    video.pause();
@@ -430,6 +422,7 @@ async function loadFeed(user){
    return;
   }
 
+  // ভিডিও স্ক্রল করে সামনে এলে সেটি চালু হবে
   const observer=new IntersectionObserver(entries=>{
    entries.forEach(entry=>{
     const video=entry.target;
@@ -443,7 +436,9 @@ async function loadFeed(user){
      });
 
      video.muted=false;
-     video.play().catch(()=>{});
+     video.play().catch(()=>{
+      // Browser sound autoplay আটকালে ভিডিও ট্যাপ করে চালু করতে হবে
+     });
 
     }else{
      video.pause();
@@ -465,6 +460,7 @@ async function loadFeed(user){
    video.controls=false;
    video.preload="metadata";
 
+   // ভিডিওতে ট্যাপ করলে Play অথবা Pause
    video.addEventListener("click",()=>{
     if(video.paused){
      document.querySelectorAll("#feedList video").forEach(other=>{
@@ -480,6 +476,23 @@ async function loadFeed(user){
     }
    });
 
+   const header=document.createElement("div");
+   header.className="video-header";
+
+   const logo=document.createElement("div");
+   logo.className="logo";
+   logo.textContent="VYRO";
+
+   const tabs=document.createElement("div");
+   tabs.className="video-tabs";
+   const following=document.createElement("span");
+   following.textContent="Following";
+   const forYou=document.createElement("span");
+   forYou.className="selected";
+   forYou.textContent="For You";
+   tabs.append(following,forYou);
+   header.append(logo,tabs);
+
    const info=document.createElement("div");
    info.className="video-info";
 
@@ -490,7 +503,7 @@ async function loadFeed(user){
    caption.textContent=item.caption||"";
 
    info.append(creator,caption);
-   stage.append(video,info);
+   stage.append(video,header,info);
    list.append(stage);
 
    observer.observe(video);
@@ -513,4 +526,4 @@ if("serviceWorker" in navigator){
 }
 </script>
 </body>
-   </html>
+</html>
