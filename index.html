@@ -538,23 +538,6 @@ async function loadFeed(user){
     }
    });
 
-   const header=document.createElement("div");
-   header.className="video-header";
-
-   const logo=document.createElement("div");
-   logo.className="logo";
-   logo.textContent="VYRO";
-
-   const tabs=document.createElement("div");
-   tabs.className="video-tabs";
-   const following=document.createElement("span");
-   following.textContent="Following";
-   const forYou=document.createElement("span");
-   forYou.className="selected";
-   forYou.textContent="For You";
-   tabs.append(following,forYou);
-   header.append(logo,tabs);
-
    const info=document.createElement("div");
    info.className="video-info";
 
