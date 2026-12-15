@@ -400,10 +400,16 @@ async function loadFeed(user){
    video.src=item.video_url;
    video.playsInline=true;
    video.loop=true;
-   video.autoplay=true;
-   video.muted=true;
-   video.controls=true;
-   video.preload="metadata";
+   video.autoplay = false;
+video.muted = false;
+video.controls = false;
+video.preload = "metadata";
+
+// ভিডিওতে একবার ট্যাপ করলে সাউন্ডসহ চলবে
+video.addEventListener("click", () => {
+  video.muted = false;
+  video.play().catch(() => {});
+});
 
    const header=document.createElement("div");
    header.className="video-header";
