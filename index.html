@@ -94,6 +94,37 @@ button{border:0;cursor:pointer}
 .login-note{min-height:24px;color:#ffb7c5;font-size:12px;margin-top:10px;line-height:1.5}
 .menu{display:none;position:absolute;right:12px;top:55px;background:#222;border:1px solid #444;border-radius:10px;width:175px;z-index:15;overflow:hidden}
 .menu button{display:block;width:100%;text-align:left;padding:13px;background:none;color:white;border-bottom:1px solid #333}
+/* VYRO fixed top header */
+#home .home-top {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  background: #080808;
+}
+
+/* Header row */
+#home .home-top > .top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Fixed category tabs */
+#home .home-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 99;
+  display: flex;
+  justify-content: space-around;
+  background: #080808;
+}
+
+/* Video feed */
+#home #feedList {
+  position: relative;
+  width: 100%;
+} 
 </style>
 </head>
 <body>
