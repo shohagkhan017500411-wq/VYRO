@@ -548,7 +548,7 @@ async function loadFeed(user){
    caption.textContent=item.caption||"";
 
    info.append(creator,caption);
-   stage.append(video,header,info);
+   stage.append(video,info);
    list.append(stage);
 
    observer.observe(video);
