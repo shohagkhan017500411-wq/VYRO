@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,60 +8,409 @@
 <title>VYRO</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}body{background:#000;color:#fff;font-family:Arial,sans-serif}button,input{font:inherit}button{border:0;cursor:pointer}.app{max-width:500px;height:100dvh;margin:auto;background:#080808;position:relative;overflow:hidden}.page{position:absolute;inset:0 0 65px;display:none;overflow:auto}.page.active{display:block}.header{height:62px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#080808;z-index:5}.logo{font-size:27px;font-weight:900;letter-spacing:2px;color:#ff315d}.heading{font-size:23px;font-weight:800;padding:14px 17px}.bottom{position:absolute;bottom:0;left:0;width:100%;height:65px;background:#080808;border-top:1px solid #292929;display:flex;align-items:center;justify-content:space-around;z-index:10}.nav{background:none;color:#999;min-width:50px;text-align:center;font-size:21px}.nav small{display:block;font-size:10px;margin-top:4px}.nav.active{color:white}.nav.upload-nav{color:#ff315d;font-size:28px}.video-stage{height:100%;min-height:500px;position:relative;background:linear-gradient(145deg,#25213d,#101010 55%,#43202c);display:flex;align-items:center;justify-content:center}.video-placeholder{font-size:50px;font-weight:900;letter-spacing:7px;color:#ffffff30}.video-stage video{width:100%;height:100%;object-fit:cover}.video-header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px}.video-tabs{display:flex;gap:18px;font-size:15px;font-weight:bold}.video-tabs span{color:#aaa}.video-tabs .selected{color:white;border-bottom:2px solid white;padding-bottom:6px}.video-side{position:absolute;right:12px;bottom:95px;display:flex;flex-direction:column;align-items:center;gap:19px}.avatar{width:45px;height:45px;border-radius:50%;background:linear-gradient(135deg,#ff315d,#8d35a8);display:grid;place-items:center;font-weight:bold;border:2px solid white;overflow:hidden}.avatar img,.profile-pic img{width:100%;height:100%;object-fit:cover}.side-action{background:none;color:white;text-align:center;font-size:27px}.side-action small{display:block;font-size:11px;margin-top:4px}.video-info{position:absolute;left:14px;right:80px;bottom:20px;text-shadow:0 1px 5px #000}.video-info h3{font-size:15px;margin-bottom:8px}.video-info p{font-size:13px;line-height:1.4}.profile-top{padding:15px 17px;display:flex;align-items:center;justify-content:space-between}.profile-name h2{font-size:23px;margin-bottom:5px}.profile-name p{font-size:13px;color:#aaa}.profile-pic{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#ff315d,#7d3bb0);display:grid;place-items:center;font-size:30px;font-weight:bold;border:2px solid #fff;overflow:hidden}.stats{display:flex;justify-content:space-around;padding:15px 8px;text-align:center}.stats b{font-size:19px;display:block}.stats small{font-size:12px;color:#aaa}.profile-buttons{display:flex;gap:10px;padding:0 16px}.profile-buttons button{flex:1;background:#292929;color:white;padding:11px;border-radius:5px;font-weight:bold}.bio{padding:15px 17px;font-size:13px;line-height:1.6;color:#ddd}.empty{text-align:center;color:#888;padding:45px 20px;font-size:14px}.camera-preview{height:100%;min-height:570px;background:linear-gradient(145deg,#242436,#090909 60%,#321b2a);position:relative;display:flex;align-items:center;justify-content:center}.camera-top{position:absolute;top:14px;left:15px;right:15px;display:flex;justify-content:space-between}.camera-top button,.gallery-btn{background:#292929;color:white;border-radius:25px;padding:10px 14px}.camera-bottom{position:absolute;bottom:25px;left:0;right:0;text-align:center}.record-row{display:flex;justify-content:center;align-items:center;gap:35px}.record{width:68px;height:68px;border:5px solid white;border-radius:50%;background:#ff315d}.muted{color:#999;font-size:13px}.person{display:flex;align-items:center;padding:13px 16px;gap:12px}.person-info{flex:1}.person-info small{display:block;color:#999;margin-top:5px}.follow-btn{background:#ff315d;color:white;border-radius:5px;padding:8px 18px}.section-title{padding:17px 16px 8px;font-weight:bold;font-size:15px}.inbox-person{display:flex;align-items:center;padding:12px 15px;gap:12px}.inbox-person .person-info{flex:1}.login-screen{position:absolute;inset:0;background:#080808;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}.login-card{width:100%;max-width:390px;text-align:center}.login-logo{font-size:42px;font-weight:900;letter-spacing:4px;color:#ff315d;margin-bottom:12px}.login-card h1{font-size:25px;margin-bottom:8px}.login-card p{font-size:14px;color:#aaa;line-height:1.5;margin-bottom:24px}.login-btn{width:100%;padding:14px;border-radius:10px;margin:7px 0;font-weight:bold}.facebook{background:#1877f2;color:#fff}.phone-btn{background:#252525;color:#fff}.login-field{width:100%;padding:14px;border-radius:9px;border:1px solid #444;background:#171717;color:#fff;margin:7px 0;outline:none}.primary{background:#ff315d;color:#fff}.login-note{min-height:20px;color:#ffb7c5;font-size:12px;margin-top:10px}.hidden{display:none!important}.menu{display:none;position:absolute;right:12px;top:55px;background:#222;border:1px solid #444;border-radius:10px;width:175px;z-index:15;overflow:hidden}.menu button{display:block;width:100%;text-align:left;padding:13px;background:none;color:white;border-bottom:1px solid #333}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#fff;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{border:0;cursor:pointer}
+.app{max-width:500px;height:100dvh;margin:auto;background:#080808;position:relative;overflow:hidden}
+.page{position:absolute;inset:0 0 65px;display:none;overflow:auto}
+.page.active{display:block}
+.header{height:62px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#080808;z-index:5}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px;color:#ff315d}
+.heading{font-size:23px;font-weight:800;padding:14px 17px}
+.bottom{position:absolute;bottom:0;left:0;width:100%;height:65px;background:#080808;border-top:1px solid #292929;display:flex;align-items:center;justify-content:space-around;z-index:10}
+.nav{background:none;color:#999;min-width:50px;text-align:center;font-size:21px}
+.nav small{display:block;font-size:10px;margin-top:4px}
+.nav.active{color:white}
+.nav.upload-nav{color:#ff315d;font-size:28px}
+.video-stage{height:100%;min-height:500px;position:relative;background:linear-gradient(145deg,#25213d,#101010 55%,#43202c);display:flex;align-items:center;justify-content:center}
+.video-placeholder{font-size:50px;font-weight:900;letter-spacing:7px;color:#ffffff30}
+.video-stage video{width:100%;height:100%;object-fit:cover}
+.video-header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px}
+.video-tabs{display:flex;gap:18px;font-size:15px;font-weight:bold}
+.video-tabs span{color:#aaa}
+.video-tabs .selected{color:white;border-bottom:2px solid white;padding-bottom:6px}
+.video-side{position:absolute;right:12px;bottom:95px;display:flex;flex-direction:column;align-items:center;gap:19px}
+.avatar{width:45px;height:45px;border-radius:50%;background:linear-gradient(135deg,#ff315d,#8d35a8);display:grid;place-items:center;font-weight:bold;border:2px solid white;overflow:hidden}
+.avatar img,.profile-pic img{width:100%;height:100%;object-fit:cover}
+.side-action{background:none;color:white;text-align:center;font-size:27px}
+.side-action small{display:block;font-size:11px;margin-top:4px}
+.video-info{position:absolute;left:14px;right:80px;bottom:20px;text-shadow:0 1px 5px #000}
+.video-info h3{font-size:15px;margin-bottom:8px}
+.video-info p{font-size:13px;line-height:1.4}
+.profile-top{padding:15px 17px;display:flex;align-items:center;justify-content:space-between}
+.profile-name h2{font-size:23px;margin-bottom:5px}
+.profile-name p{font-size:13px;color:#aaa}
+.profile-pic{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#ff315d,#7d3bb0);display:grid;place-items:center;font-size:30px;font-weight:bold;border:2px solid #fff;overflow:hidden}
+.stats{display:flex;justify-content:space-around;padding:15px 8px;text-align:center}
+.stats b{font-size:19px;display:block}
+.stats small{font-size:12px;color:#aaa}
+.profile-buttons{display:flex;gap:10px;padding:0 16px}
+.profile-buttons button{flex:1;background:#292929;color:white;padding:11px;border-radius:5px;font-weight:bold}
+.bio{padding:15px 17px;font-size:13px;line-height:1.6;color:#ddd}
+.empty{text-align:center;color:#888;padding:45px 20px;font-size:14px}
+.camera-preview{height:100%;min-height:570px;background:linear-gradient(145deg,#242436,#090909 60%,#321b2a);position:relative;display:flex;align-items:center;justify-content:center}
+.camera-top{position:absolute;top:14px;left:15px;right:15px;display:flex;justify-content:space-between}
+.camera-top button,.gallery-btn{background:#292929;color:white;border-radius:25px;padding:10px 14px}
+.camera-bottom{position:absolute;bottom:25px;left:0;right:0;text-align:center}
+.record-row{display:flex;justify-content:center;align-items:center;gap:35px}
+.record{width:68px;height:68px;border:5px solid white;border-radius:50%;background:#ff315d}
+.muted{color:#999;font-size:13px}
+.person{display:flex;align-items:center;padding:13px 16px;gap:12px}
+.person-info{flex:1}
+.person-info small{display:block;color:#999;margin-top:5px}
+.follow-btn{background:#ff315d;color:white;border-radius:5px;padding:8px 18px}
+.section-title{padding:17px 16px 8px;font-weight:bold;font-size:15px}
+.inbox-person{display:flex;align-items:center;padding:12px 15px;gap:12px}
+.inbox-person .person-info{flex:1}
+.login-screen{position:absolute;inset:0;background:#080808;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.login-card{width:100%;max-width:390px;text-align:center}
+.login-logo{font-size:42px;font-weight:900;letter-spacing:4px;color:#ff315d;margin-bottom:12px}
+.login-card h1{font-size:25px;margin-bottom:8px}
+.login-card p{font-size:14px;color:#aaa;line-height:1.5;margin-bottom:18px}
+.login-field{width:100%;padding:14px;border-radius:9px;border:1px solid #444;background:#171717;color:#fff;margin:7px 0;outline:none}
+.login-btn{width:100%;padding:14px;border-radius:10px;margin:7px 0;font-weight:bold}
+.primary{background:#ff315d;color:#fff}
+.secondary{background:#252525;color:#fff}
+.login-note{min-height:20px;color:#ffb7c5;font-size:12px;margin-top:10px;line-height:1.5}
+.hidden{display:none!important}
+.menu{display:none;position:absolute;right:12px;top:55px;background:#222;border:1px solid #444;border-radius:10px;width:175px;z-index:15;overflow:hidden}
+.menu button{display:block;width:100%;text-align:left;padding:13px;background:none;color:white;border-bottom:1px solid #333}
 </style>
 </head>
 <body>
 <div class="app" id="app">
+
 <section class="page video-page active" id="home">
  <div class="video-stage">
-  <div class="video-placeholder" id="placeholder">VYRO</div><video id="feedVideo" playsinline loop controls style="display:none"></video>
-  <div class="video-header"><div class="logo">VYRO</div><div class="video-tabs"><span>Following</span><span class="selected">For You</span></div><button style="background:none;color:white;font-size:24px" onclick="alert('Search coming soon')">⌕</button></div>
-  <div class="video-side"><div class="avatar" id="feedAvatar">V</div><button class="side-action" onclick="likeVideo()">❤️<small id="likeCount">0</small></button><button class="side-action" onclick="alert('Comments coming soon')">💬<small>Comment</small></button><button class="side-action" onclick="shareApp()">↗<small>Share</small></button></div>
+  <div class="video-placeholder" id="placeholder">VYRO</div>
+  <video id="feedVideo" playsinline loop controls style="display:none"></video>
+  <div class="video-header">
+   <div class="logo">VYRO</div>
+   <div class="video-tabs"><span>Following</span><span class="selected">For You</span></div>
+   <button style="background:none;color:white;font-size:24px" onclick="alert('Search coming soon')">⌕</button>
+  </div>
+  <div class="video-side">
+   <div class="avatar" id="feedAvatar">V</div>
+   <button class="side-action" onclick="likeVideo()">❤️<small id="likeCount">0</small></button>
+   <button class="side-action" onclick="alert('Comments coming soon')">💬<small>Comment</small></button>
+   <button class="side-action" onclick="shareApp()">↗<small>Share</small></button>
+  </div>
   <div class="video-info"><h3 id="feedName">@vyro_creator</h3><p>Welcome to VYRO! ✨ Your world, your videos. #VYRO</p></div>
  </div>
 </section>
-<section class="page" id="friends"><div class="header"><div class="logo">VYRO</div></div><div class="heading">Friends</div><div class="section-title">People you may know</div><div class="person"><div class="avatar">V</div><div class="person-info"><b>VYRO Community</b><small>Discover creators</small></div></div></section>
-<section class="page" id="uploadPage"><div class="camera-preview"><div class="camera-top"><button onclick="goPage('home')">✕</button><b>Add Video</b><button onclick="alert('Sound selection coming soon')">♫ Sound</button></div><div class="video-placeholder" id="uploadPlaceholder">VYRO</div><video id="uploadPreview" playsinline controls style="display:none;width:100%;height:100%;object-fit:contain"></video><div class="camera-bottom"><div class="record-row"><button class="gallery-btn" onclick="document.getElementById('videoFile').click()">▧ Gallery</button><button class="record" onclick="document.getElementById('videoFile').click()"></button></div><p class="muted" style="margin-top:13px">Choose a video from your gallery</p></div></div><input type="file" id="videoFile" accept="video/*" hidden onchange="previewVideo(event)"></section>
-<section class="page" id="inbox"><div class="header"><div class="logo">VYRO</div><b>Inbox</b></div><div class="section-title">Activity</div><div class="inbox-person"><div class="avatar">❤️</div><div class="person-info"><b>Welcome to VYRO</b><small>Your notifications will appear here.</small></div></div></section>
-<section class="page" id="profile">
- <div class="header"><div class="logo">VYRO</div><button style="background:none;color:white;font-size:24px" onclick="toggleMenu()">•••</button><div class="menu" id="profileMenu"><button onclick="shareApp()">Share Profile</button><button onclick="logout()">Logout</button></div></div>
- <div class="profile-top"><div class="profile-name"><h2 id="profileName">VYRO USER</h2><p id="profileHandle">@user</p><p id="profileEmail" style="margin-top:5px"></p></div><div class="profile-pic" id="profilePic">V</div></div>
- <div class="stats"><div><b>0</b><small>Following</small></div><div><b>0</b><small>Followers</small></div><div><b>0</b><small>Likes</small></div></div>
- <div class="profile-buttons"><button onclick="shareApp()">Share Profile</button><button onclick="logout()">Logout</button></div><div class="bio">Welcome to my VYRO profile! ✨</div><div class="empty">Your videos will appear here.</div>
+
+<section class="page" id="friends">
+ <div class="header"><div class="logo">VYRO</div></div>
+ <div class="heading">Friends</div>
+ <div class="section-title">People you may know</div>
+ <div class="person"><div class="avatar">V</div><div class="person-info"><b>VYRO Community</b><small>Discover creators</small></div></div>
 </section>
-<nav class="bottom" id="bottomNav"><button class="nav active" data-page="home" onclick="goPage('home')">⌂<small>Home</small></button><button class="nav" data-page="friends" onclick="goPage('friends')">♧<small>Friends</small></button><button class="nav upload-nav" data-page="uploadPage" onclick="goPage('uploadPage')">＋<small>Create</small></button><button class="nav" data-page="inbox" onclick="goPage('inbox')">✉<small>Inbox</small></button><button class="nav" data-page="profile" onclick="goPage('profile')">♙<small>Profile</small></button></nav>
+
+<section class="page" id="uploadPage">
+ <div class="camera-preview">
+  <div class="camera-top">
+   <button onclick="goPage('home')">✕</button>
+   <b>Add Video</b>
+   <button onclick="alert('Sound selection coming soon')">♫ Sound</button>
+  </div>
+  <div class="video-placeholder" id="uploadPlaceholder">VYRO</div>
+  <video id="uploadPreview" playsinline controls style="display:none;width:100%;height:100%;object-fit:contain"></video>
+  <div class="camera-bottom">
+   <div class="record-row">
+    <button class="gallery-btn" onclick="document.getElementById('videoFile').click()">▧ Gallery</button>
+    <button class="record" onclick="document.getElementById('videoFile').click()"></button>
+   </div>
+   <p class="muted" style="margin-top:13px">Choose a video from your gallery</p>
+  </div>
+ </div>
+ <input type="file" id="videoFile" accept="video/*" hidden onchange="previewVideo(event)">
+</section>
+
+<section class="page" id="inbox">
+ <div class="header"><div class="logo">VYRO</div><b>Inbox</b></div>
+ <div class="section-title">Activity</div>
+ <div class="inbox-person"><div class="avatar">❤️</div><div class="person-info"><b>Welcome to VYRO</b><small>Your notifications will appear here.</small></div></div>
+</section>
+
+<section class="page" id="profile">
+ <div class="header">
+  <div class="logo">VYRO</div>
+  <button style="background:none;color:white;font-size:24px" onclick="toggleMenu()">•••</button>
+  <div class="menu" id="profileMenu">
+   <button onclick="shareApp()">Share Profile</button>
+   <button onclick="logout()">Logout</button>
+  </div>
+ </div>
+ <div class="profile-top">
+  <div class="profile-name">
+   <h2 id="profileName">VYRO USER</h2>
+   <p id="profileHandle">@user</p>
+   <p id="profileEmail" style="margin-top:5px"></p>
+  </div>
+  <div class="profile-pic" id="profilePic">V</div>
+ </div>
+ <div class="stats">
+  <div><b>0</b><small>Following</small></div>
+  <div><b>0</b><small>Followers</small></div>
+  <div><b>0</b><small>Likes</small></div>
+ </div>
+ <div class="profile-buttons">
+  <button onclick="shareApp()">Share Profile</button>
+  <button onclick="logout()">Logout</button>
+ </div>
+ <div class="bio">Welcome to my VYRO profile! ✨</div>
+ <div class="empty">Your videos will appear here.</div>
+</section>
+
+<nav class="bottom hidden" id="bottomNav">
+ <button class="nav active" data-page="home" onclick="goPage('home')">⌂<small>Home</small></button>
+ <button class="nav" data-page="friends" onclick="goPage('friends')">♧<small>Friends</small></button>
+ <button class="nav upload-nav" data-page="uploadPage" onclick="goPage('uploadPage')">＋<small>Create</small></button>
+ <button class="nav" data-page="inbox" onclick="goPage('inbox')">✉<small>Inbox</small></button>
+ <button class="nav" data-page="profile" onclick="goPage('profile')">♙<small>Profile</small></button>
+</nav>
+
 <div class="login-screen" id="loginScreen">
- <div class="login-card"><div class="login-logo">VYRO</div><h1>Welcome to VYRO</h1><p>Log in to watch videos, connect with friends and share your moments.</p>
-  <button class="login-btn facebook" onclick="facebookLogin()">Continue with Facebook</button>
-  <button class="login-btn phone-btn" onclick="showPhoneLogin()">Continue with Phone Number</button>
-  <div id="phoneForm" class="hidden"><input class="login-field" id="phoneInput" type="tel" autocomplete="tel" placeholder="+8801XXXXXXXXX"><button class="login-btn primary" id="sendOtpBtn" onclick="sendOtp()">Send SMS OTP</button><input class="login-field hidden" id="otpInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP"><button class="login-btn primary hidden" id="verifyOtpBtn" onclick="verifyOtp()">Verify OTP</button></div>
-  <div class="login-note" id="loginNote"></div><p style="font-size:11px;margin-top:20px">By continuing, you agree to use VYRO responsibly.</p>
+ <div class="login-card">
+  <div class="login-logo">VYRO</div>
+  <h1 id="loginTitle">Welcome to VYRO</h1>
+  <p id="loginDescription">Log in with your phone number and password.</p>
+
+  <input class="login-field" id="phoneInput" type="tel" autocomplete="tel" placeholder="Phone number: 01XXXXXXXXX">
+  <input class="login-field" id="passwordInput" type="password" autocomplete="current-password" placeholder="Password">
+
+  <button class="login-btn primary" id="authButton" onclick="handleAuth()">Log In</button>
+  <button class="login-btn secondary" id="switchButton" onclick="toggleAuthMode()">Create New Account</button>
+
+  <div class="login-note" id="loginNote"></div>
+  <p style="font-size:11px;margin-top:20px">VYRO · Your world, your videos.</p>
  </div>
 </div>
+
 </div>
+
 <script>
 const SUPABASE_URL='https://gkpcyicpssvjaguwpufh.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tacxZELy1PB4O8eY9-I4bw_nTDl7Ery';
-const vyroSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentPhone='',likes=0;
+
+const vyroSupabase=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_PUBLISHABLE_KEY
+);
+
+let likes=0;
+let authMode='login';
+
 const $=id=>document.getElementById(id);
-function note(message,isError=true){$('loginNote').textContent=message;$('loginNote').style.color=isError?'#ffb7c5':'#a7f3c0'}
-function showPhoneLogin(){$('phoneForm').classList.remove('hidden');$('phoneInput').focus();note('Enter your phone number with country code.',false)}
-async function facebookLogin(){note('Opening Facebook login…',false);const {error}=await vyroSupabase.auth.signInWithOAuth({provider:'facebook',options:{redirectTo:location.origin+location.pathname}});if(error)note(error.message)}
-function normalizePhone(value){let p=value.trim().replace(/[^\d+]/g,'');if(/^01\d{9}$/.test(p))p='+88'+p;else if(/^8801\d{9}$/.test(p))p='+'+p;return p}
-async function sendOtp(){const phone=normalizePhone($('phoneInput').value);if(!/^\+[1-9]\d{7,14}$/.test(phone)){note('সঠিক নম্বর দিন। উদাহরণ: +8801XXXXXXXXX');return}currentPhone=phone;$('sendOtpBtn').disabled=true;note('Sending SMS OTP…',false);const {error}=await vyroSupabase.auth.signInWithOtp({phone});$('sendOtpBtn').disabled=false;if(error){note(error.message);return}$('otpInput').classList.remove('hidden');$('verifyOtpBtn').classList.remove('hidden');note('SMS পাঠানো হয়েছে। OTP লিখে Verify করুন।',false);$('otpInput').focus()}
-async function verifyOtp(){const token=$('otpInput').value.trim();if(!/^\d{6}$/.test(token)){note('৬ সংখ্যার OTP লিখুন।');return}$('verifyOtpBtn').disabled=true;const {error}=await vyroSupabase.auth.verifyOtp({phone:currentPhone,token,type:'sms'});$('verifyOtpBtn').disabled=false;if(error)note(error.message)}
-function showApp(user){$('loginScreen').classList.add('hidden');$('bottomNav').classList.remove('hidden');const meta=user.user_metadata||{};const name=meta.full_name||meta.name||meta.user_name||'VYRO USER';const photo=meta.avatar_url||meta.picture||'';$('profileName').textContent=name;$('profileHandle').textContent='@'+(meta.user_name||('vyro_'+user.id.slice(0,7)));$('profileEmail').textContent=user.phone||user.email||'';$('feedName').textContent='@'+(meta.user_name||name.toLowerCase().replace(/\s+/g,'_'));if(photo){$('profilePic').innerHTML='<img alt="Profile photo" src="'+photo.replace(/"/g,'&quot;')+'">';$('feedAvatar').innerHTML='<img alt="" src="'+photo.replace(/"/g,'&quot;')+'">'}else{$('profilePic').textContent=name.charAt(0).toUpperCase();$('feedAvatar').textContent=name.charAt(0).toUpperCase()}}
-function showLogin(){$('loginScreen').classList.remove('hidden');$('bottomNav').classList.add('hidden');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('home').classList.add('active')}
-async function logout(){const {error}=await vyroSupabase.auth.signOut();if(error){alert(error.message);return}showLogin()}
-vyroSupabase.auth.onAuthStateChange((_event,session)=>{if(session?.user)showApp(session.user);else showLogin()});
-async function initAuth(){const {data:{session},error}=await vyroSupabase.auth.getSession();if(error){note(error.message);return}if(session?.user)showApp(session.user);else showLogin()}
-function goPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));$('profileMenu').style.display='none'}
-function likeVideo(){likes++;$('likeCount').textContent=likes}
-function shareApp(){if(navigator.share)navigator.share({title:'VYRO',text:'Check out VYRO!',url:location.href});else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>alert('VYRO link copied!'));else alert(location.href)}
-function previewVideo(event){const file=event.target.files[0];if(!file)return;const url=URL.createObjectURL(file);$('uploadPreview').src=url;$('uploadPreview').style.display='block';$('uploadPlaceholder').style.display='none';$('uploadPreview').play().catch(()=>{});alert('Preview ready. Online video publishing is not connected yet.')}
-function toggleMenu(){const m=$('profileMenu');m.style.display=m.style.display==='block'?'none':'block'}
+
+function note(message,isError=true){
+ $('loginNote').textContent=message;
+ $('loginNote').style.color=isError?'#ffb7c5':'#a7f3c0';
+}
+
+function normalizePhone(value){
+ let p=value.trim().replace(/[^\d+]/g,'');
+
+ if(/^01\d{9}$/.test(p)) p='+88'+p;
+ else if(/^8801\d{9}$/.test(p)) p='+'+p;
+
+ return p;
+}
+
+function toggleAuthMode(){
+ authMode=authMode==='login'?'signup':'login';
+
+ $('loginTitle').textContent=authMode==='login'
+  ?'Welcome to VYRO'
+  :'Create Your Account';
+
+ $('loginDescription').textContent=authMode==='login'
+  ?'Log in with your phone number and password.'
+  :'Create your VYRO account using your phone number and password.';
+
+ $('authButton').textContent=authMode==='login'
+  ?'Log In'
+  :'Create Account';
+
+ $('switchButton').textContent=authMode==='login'
+  ?'Create New Account'
+  :'Already have an account? Log In';
+
+ $('passwordInput').value='';
+ note('');
+}
+
+async function handleAuth(){
+ const phone=normalizePhone($('phoneInput').value);
+ const password=$('passwordInput').value;
+
+ if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+  note('সঠিক ফোন নম্বর দিন। উদাহরণ: 01XXXXXXXXX');
+  return;
+ }
+
+ if(password.length<6){
+  note('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+  return;
+ }
+
+ $('authButton').disabled=true;
+ note(authMode==='login'?'Logging in...':'Creating account...',false);
+
+ try{
+  if(authMode==='signup'){
+   const {data,error}=await vyroSupabase.auth.signUp({
+    phone:phone,
+    password:password,
+    options:{
+     data:{
+      full_name:'VYRO USER'
+     }
+    }
+   });
+
+   if(error) throw error;
+
+   if(data.session){
+    showApp(data.session.user);
+    note('Account created successfully!',false);
+   }else{
+    note('Account created. এখন Log In করুন।',false);
+    authMode='login';
+    $('loginTitle').textContent='Welcome to VYRO';
+    $('loginDescription').textContent='Log in with your phone number and password.';
+    $('authButton').textContent='Log In';
+    $('switchButton').textContent='Create New Account';
+   }
+
+  }else{
+   const {data,error}=await vyroSupabase.auth.signInWithPassword({
+    phone:phone,
+    password:password
+   });
+
+   if(error) throw error;
+
+   if(data.user) showApp(data.user);
+  }
+
+ }catch(error){
+  note(error.message||'Something went wrong.');
+ }finally{
+  $('authButton').disabled=false;
+ }
+}
+
+function showApp(user){
+ $('loginScreen').classList.add('hidden');
+ $('bottomNav').classList.remove('hidden');
+
+ const meta=user.user_metadata||{};
+ const name=meta.full_name||meta.name||'VYRO USER';
+ const photo=meta.avatar_url||meta.picture||'';
+
+ $('profileName').textContent=name;
+ $('profileHandle').textContent='@vyro_'+user.id.slice(0,7);
+ $('profileEmail').textContent=user.phone||'';
+ $('feedName').textContent='@'+name.toLowerCase().replace(/\s+/g,'_');
+
+ if(photo){
+  const safePhoto=photo.replace(/"/g,'&quot;');
+  $('profilePic').innerHTML='<img alt="Profile photo" src="'+safePhoto+'">';
+  $('feedAvatar').innerHTML='<img alt="" src="'+safePhoto+'">';
+ }else{
+  $('profilePic').textContent=name.charAt(0).toUpperCase();
+  $('feedAvatar').textContent=name.charAt(0).toUpperCase();
+ }
+}
+
+function showLogin(){
+ $('loginScreen').classList.remove('hidden');
+ $('bottomNav').classList.add('hidden');
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $('home').classList.add('active');
+}
+
+async function logout(){
+ const {error}=await vyroSupabase.auth.signOut();
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ showLogin();
+}
+
+vyroSupabase.auth.onAuthStateChange((_event,session)=>{
+ if(session?.user) showApp(session.user);
+ else showLogin();
+});
+
+async function initAuth(){
+ const {data,error}=await vyroSupabase.auth.getSession();
+
+ if(error){
+  note(error.message);
+  return;
+ }
+
+ if(data.session?.user) showApp(data.session.user);
+ else showLogin();
+}
+
+function goPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+
+ document.querySelectorAll('.nav').forEach(n=>{
+  n.classList.toggle('active',n.dataset.page===id);
+ });
+
+ $('profileMenu').style.display='none';
+}
+
+function likeVideo(){
+ likes++;
+ $('likeCount').textContent=likes;
+}
+
+function shareApp(){
+ if(navigator.share){
+  navigator.share({
+   title:'VYRO',
+   text:'Check out VYRO!',
+   url:location.href
+  });
+ }else if(navigator.clipboard){
+  navigator.clipboard.writeText(location.href)
+   .then(()=>alert('VYRO link copied!'));
+ }else{
+  alert(location.href);
+ }
+}
+
+function previewVideo(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
+ const url=URL.createObjectURL(file);
+
+ $('uploadPreview').src=url;
+ $('uploadPreview').style.display='block';
+ $('uploadPlaceholder').style.display='none';
+
+ $('uploadPreview').play().catch(()=>{});
+
+ alert('Preview ready. Online video publishing is not connected yet.');
+}
+
+function toggleMenu(){
+ const m=$('profileMenu');
+ m.style.display=m.style.display==='block'?'none':'block';
+}
+
 initAuth();
 </script>
 </body>
