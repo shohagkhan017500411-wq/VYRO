@@ -13,7 +13,22 @@ button,input,textarea{font:inherit}
 button{border:0;cursor:pointer}
 .app{max-width:500px;height:100dvh;margin:auto;background:#080808;position:relative;overflow:hidden}
 .page{position:absolute;inset:0 0 65px;display:none;overflow:auto}
-.page.active{display:block}
+.page.active{display:block}  
+ /* TikTok style vertical feed */
+#home{
+  overflow-y:auto;
+  overflow-x:hidden;
+  scroll-snap-type:y mandatory;
+  overscroll-behavior-y:contain;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+#home::-webkit-scrollbar{display:none}
+#feedList{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+}
 .header{height:62px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#080808;z-index:5}
 .logo{font-size:27px;font-weight:900;letter-spacing:2px;color:#ff315d}
 .heading{font-size:23px;font-weight:800;padding:14px 17px}
