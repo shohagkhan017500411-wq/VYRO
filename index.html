@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <title>VYRO</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#000;color:#fff;font-family:Arial,sans-serif}
@@ -65,19 +65,19 @@ button{border:0;cursor:pointer}
 .inbox-person .person-info{flex:1}
 .login-screen{position:absolute;inset:0;background:#080808;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
 .login-card{width:100%;max-width:390px;text-align:center}
-.login-logo{font-size:42px;font-weight:900;letter-spacing:4px;color:#ff315d;margin-bottom:12px}
+.login-logo{font-size:48px;font-weight:900;letter-spacing:4px;color:#ff315d;margin-bottom:12px}
 .login-card h1{font-size:25px;margin-bottom:8px}
 .login-card p{font-size:14px;color:#aaa;line-height:1.5;margin-bottom:18px}
-.login-field{width:100%;padding:14px;border-radius:9px;border:1px solid #444;background:#171717;color:#fff;margin:7px 0;outline:none}
-.login-btn{width:100%;padding:14px;border-radius:10px;margin:7px 0;font-weight:bold}
-.primary{background:#ff315d;color:#fff}
-.secondary{background:#252525;color:#fff}
-.login-note{min-height:20px;color:#ffb7c5;font-size:12px;margin-top:10px;line-height:1.5}
+.login-btn{width:100%;padding:15px;border-radius:10px;margin:7px 0;font-weight:bold;background:#fff;color:#222}
+.login-btn:disabled{opacity:.6}
+.google-g{font-size:19px;font-weight:bold;color:#4285f4;margin-right:10px}
+.login-note{min-height:24px;color:#ffb7c5;font-size:12px;margin-top:10px;line-height:1.5}
 .hidden{display:none!important}
 .menu{display:none;position:absolute;right:12px;top:55px;background:#222;border:1px solid #444;border-radius:10px;width:175px;z-index:15;overflow:hidden}
 .menu button{display:block;width:100%;text-align:left;padding:13px;background:none;color:white;border-bottom:1px solid #333}
 </style>
 </head>
+
 <body>
 <div class="app" id="app">
 
@@ -174,15 +174,11 @@ button{border:0;cursor:pointer}
 <div class="login-screen" id="loginScreen">
  <div class="login-card">
   <div class="login-logo">VYRO</div>
-  <h1 id="loginTitle">Welcome to VYRO</h1>
-  <p id="loginDescription">Log in with your phone number and password.</p>
-
-  <input class="login-field" id="phoneInput" type="tel" autocomplete="tel" placeholder="Phone number: 01XXXXXXXXX">
-  <input class="login-field" id="passwordInput" type="password" autocomplete="current-password" placeholder="Password">
-
-  <button class="login-btn primary" id="authButton" onclick="handleAuth()">Log In</button>
-  <button class="login-btn secondary" id="switchButton" onclick="toggleAuthMode()">Create New Account</button>
-
+  <h1>Welcome to VYRO</h1>
+  <p>Sign in securely with your Google account.</p>
+  <button class="login-btn" id="googleLoginBtn">
+   <span class="google-g">G</span> Continue with Google
+  </button>
   <div class="login-note" id="loginNote"></div>
   <p style="font-size:11px;margin-top:20px">VYRO · Your world, your videos.</p>
  </div>
@@ -190,228 +186,165 @@ button{border:0;cursor:pointer}
 
 </div>
 
-<script>
-const SUPABASE_URL='https://gkpcyicpssvjaguwpufh.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tacxZELy1PB4O8eY9-I4bw_nTDl7Ery';
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-const vyroSupabase=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_PUBLISHABLE_KEY
-);
+import {
+ getAuth,
+ GoogleAuthProvider,
+ signInWithPopup,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-let likes=0;
-let authMode='login';
+/* Same Firebase project used by BD TOP UP */
+const firebaseConfig = {
+ apiKey: "AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
+ authDomain: "bd-top-up-7cc7b.firebaseapp.com",
+ projectId: "bd-top-up-7cc7b",
+ storageBucket: "bd-top-up-7cc7b.firebasestorage.app",
+ messagingSenderId: "106650467176",
+ appId: "1:106650467176:web:204865206e7a9e3ad2b4dd",
+ measurementId: "G-H6S8HE3CNV"
+};
 
-const $=id=>document.getElementById(id);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
 
-function note(message,isError=true){
- $('loginNote').textContent=message;
- $('loginNote').style.color=isError?'#ffb7c5':'#a7f3c0';
-}
+provider.setCustomParameters({
+ prompt: "select_account"
+});
 
-function normalizePhone(value){
- let p=value.trim().replace(/[^\d+]/g,'');
+const $ = id => document.getElementById(id);
+const loginBtn = $("googleLoginBtn");
 
- if(/^01\d{9}$/.test(p)) p='+88'+p;
- else if(/^8801\d{9}$/.test(p)) p='+'+p;
-
- return p;
-}
-
-function toggleAuthMode(){
- authMode=authMode==='login'?'signup':'login';
-
- $('loginTitle').textContent=authMode==='login'
-  ?'Welcome to VYRO'
-  :'Create Your Account';
-
- $('loginDescription').textContent=authMode==='login'
-  ?'Log in with your phone number and password.'
-  :'Create your VYRO account using your phone number and password.';
-
- $('authButton').textContent=authMode==='login'
-  ?'Log In'
-  :'Create Account';
-
- $('switchButton').textContent=authMode==='login'
-  ?'Create New Account'
-  :'Already have an account? Log In';
-
- $('passwordInput').value='';
- note('');
-}
-
-async function handleAuth(){
- const phone=normalizePhone($('phoneInput').value);
- const password=$('passwordInput').value;
-
- if(!/^\+[1-9]\d{7,14}$/.test(phone)){
-  note('সঠিক ফোন নম্বর দিন। উদাহরণ: 01XXXXXXXXX');
-  return;
- }
-
- if(password.length<6){
-  note('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
-  return;
- }
-
- $('authButton').disabled=true;
- note(authMode==='login'?'Logging in...':'Creating account...',false);
-
- try{
-  if(authMode==='signup'){
-   const {data,error}=await vyroSupabase.auth.signUp({
-    phone:phone,
-    password:password,
-    options:{
-     data:{
-      full_name:'VYRO USER'
-     }
-    }
-   });
-
-   if(error) throw error;
-
-   if(data.session){
-    showApp(data.session.user);
-    note('Account created successfully!',false);
-   }else{
-    note('Account created. এখন Log In করুন।',false);
-    authMode='login';
-    $('loginTitle').textContent='Welcome to VYRO';
-    $('loginDescription').textContent='Log in with your phone number and password.';
-    $('authButton').textContent='Log In';
-    $('switchButton').textContent='Create New Account';
-   }
-
-  }else{
-   const {data,error}=await vyroSupabase.auth.signInWithPassword({
-    phone:phone,
-    password:password
-   });
-
-   if(error) throw error;
-
-   if(data.user) showApp(data.user);
-  }
-
- }catch(error){
-  note(error.message||'Something went wrong.');
- }finally{
-  $('authButton').disabled=false;
- }
+function showNote(message,isError=true){
+ $("loginNote").textContent=message;
+ $("loginNote").style.color=isError?"#ffb7c5":"#a7f3c0";
 }
 
 function showApp(user){
- $('loginScreen').classList.add('hidden');
- $('bottomNav').classList.remove('hidden');
+ $("loginScreen").classList.add("hidden");
+ $("bottomNav").classList.remove("hidden");
 
- const meta=user.user_metadata||{};
- const name=meta.full_name||meta.name||'VYRO USER';
- const photo=meta.avatar_url||meta.picture||'';
+ const name=user.displayName||"VYRO USER";
+ const photo=user.photoURL||"";
 
- $('profileName').textContent=name;
- $('profileHandle').textContent='@vyro_'+user.id.slice(0,7);
- $('profileEmail').textContent=user.phone||'';
- $('feedName').textContent='@'+name.toLowerCase().replace(/\s+/g,'_');
+ $("profileName").textContent=name;
+ $("profileHandle").textContent="@vyro_"+user.uid.slice(0,7);
+ $("profileEmail").textContent=user.email||"";
+ $("feedName").textContent="@"+name.toLowerCase().replace(/\s+/g,"_");
 
  if(photo){
-  const safePhoto=photo.replace(/"/g,'&quot;');
-  $('profilePic').innerHTML='<img alt="Profile photo" src="'+safePhoto+'">';
-  $('feedAvatar').innerHTML='<img alt="" src="'+safePhoto+'">';
+  const img=document.createElement("img");
+  img.src=photo;
+  img.alt="Profile photo";
+  $("profilePic").replaceChildren(img);
+
+  const avatar=document.createElement("img");
+  avatar.src=photo;
+  avatar.alt="";
+  $("feedAvatar").replaceChildren(avatar);
  }else{
-  $('profilePic').textContent=name.charAt(0).toUpperCase();
-  $('feedAvatar').textContent=name.charAt(0).toUpperCase();
+  $("profilePic").textContent=name.charAt(0).toUpperCase();
+  $("feedAvatar").textContent=name.charAt(0).toUpperCase();
  }
 }
 
 function showLogin(){
- $('loginScreen').classList.remove('hidden');
- $('bottomNav').classList.add('hidden');
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- $('home').classList.add('active');
+ $("loginScreen").classList.remove("hidden");
+ $("bottomNav").classList.add("hidden");
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $("home").classList.add("active");
 }
 
-async function logout(){
- const {error}=await vyroSupabase.auth.signOut();
+loginBtn.addEventListener("click",async()=>{
+ loginBtn.disabled=true;
+ loginBtn.textContent="Signing in...";
 
- if(error){
-  alert(error.message);
-  return;
+ try{
+  await signInWithPopup(auth,provider);
+ }catch(error){
+  console.error("Google Login Error:",error);
+  showNote("Google Login Error: "+error.message);
+  loginBtn.disabled=false;
+  loginBtn.innerHTML='<span class="google-g">G</span> Continue with Google';
  }
+});
 
- showLogin();
-}
-
-vyroSupabase.auth.onAuthStateChange((_event,session)=>{
- if(session?.user) showApp(session.user);
+onAuthStateChanged(auth,user=>{
+ if(user) showApp(user);
  else showLogin();
 });
 
-async function initAuth(){
- const {data,error}=await vyroSupabase.auth.getSession();
-
- if(error){
-  note(error.message);
-  return;
+window.logout=async function(){
+ try{
+  await signOut(auth);
+  showLogin();
+ }catch(error){
+  alert("Logout Error: "+error.message);
  }
+};
 
- if(data.session?.user) showApp(data.session.user);
- else showLogin();
-}
+window.goPage=function(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
 
-function goPage(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- $(id).classList.add('active');
-
- document.querySelectorAll('.nav').forEach(n=>{
-  n.classList.toggle('active',n.dataset.page===id);
+ document.querySelectorAll(".nav").forEach(n=>{
+  n.classList.toggle("active",n.dataset.page===id);
  });
 
- $('profileMenu').style.display='none';
-}
+ $("profileMenu").style.display="none";
+};
 
-function likeVideo(){
+let likes=0;
+
+window.likeVideo=function(){
  likes++;
- $('likeCount').textContent=likes;
-}
+ $("likeCount").textContent=likes;
+};
 
-function shareApp(){
+window.shareApp=function(){
  if(navigator.share){
   navigator.share({
-   title:'VYRO',
-   text:'Check out VYRO!',
+   title:"VYRO",
+   text:"Check out VYRO!",
    url:location.href
-  });
+  }).catch(()=>{});
  }else if(navigator.clipboard){
   navigator.clipboard.writeText(location.href)
-   .then(()=>alert('VYRO link copied!'));
+   .then(()=>alert("VYRO link copied!"));
  }else{
   alert(location.href);
  }
-}
+};
 
-function previewVideo(event){
+window.previewVideo=function(event){
  const file=event.target.files[0];
  if(!file)return;
 
  const url=URL.createObjectURL(file);
+ $("uploadPreview").src=url;
+ $("uploadPreview").style.display="block";
+ $("uploadPlaceholder").style.display="none";
+ $("uploadPreview").play().catch(()=>{});
 
- $('uploadPreview').src=url;
- $('uploadPreview').style.display='block';
- $('uploadPlaceholder').style.display='none';
+ alert("Preview ready. Online video publishing is not connected yet.");
+};
 
- $('uploadPreview').play().catch(()=>{});
+window.toggleMenu=function(){
+ const menu=$("profileMenu");
+ menu.style.display=menu.style.display==="block"?"none":"block";
+};
 
- alert('Preview ready. Online video publishing is not connected yet.');
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./pwabuilder-sw%20(2).js")
+   .catch(error=>console.log("Service Worker Error:",error));
+ });
 }
-
-function toggleMenu(){
- const m=$('profileMenu');
- m.style.display=m.style.display==='block'?'none':'block';
-}
-
-initAuth();
 </script>
+
 </body>
 </html>
