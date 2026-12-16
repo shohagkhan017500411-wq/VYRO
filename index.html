@@ -358,7 +358,7 @@ $("googleLoginBtn").addEventListener("click",async()=>{
  btn.textContent="Opening Google...";
  try{
   await setPersistence(auth,browserLocalPersistence);
-  await signInWithRedirect(auth,provider);
+  await signInWithPopup(auth,provider);
  }catch(error){
   showNote("Login error: "+error.message);
   btn.disabled=false;
