@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>Search - VYRO</title>
+
+<style>
+*{
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+}
+body{
+ background:#080808;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+.app{
+ max-width:500px;
+ min-height:100vh;
+ margin:auto;
+ padding-bottom:30px;
+}
+.header{
+ height:65px;
+ display:flex;
+ align-items:center;
+ gap:20px;
+ padding:0 16px;
+ border-bottom:1px solid #222;
+}
+.back{
+ background:none;
+ color:white;
+ font-size:28px;
+ cursor:pointer;
+}
+.logo{
+ color:#ff315d;
+ font-size:24px;
+ font-weight:900;
+ letter-spacing:2px;
+}
+.search-area{
+ padding:20px 15px;
+}
+.search-box{
+ display:flex;
+ align-items:center;
+ background:#252525;
+ border-radius:25px;
+ padding:0 15px;
+ height:48px;
+}
+.search-box span{
+ font-size:20px;
+ color:#aaa;
+}
+.search-box input{
+ flex:1;
+ min-width:0;
+ background:none;
+ border:0;
+ outline:none;
+ color:white;
+ font-size:15px;
+ padding:10px;
+}
+.tabs{
+ display:flex;
+ justify-content:space-around;
+ padding:20px 0;
+ border-bottom:1px solid #222;
+}
+.tabs button{
+ background:none;
+ color:#aaa;
+ font-weight:bold;
+ font-size:14px;
+ padding:8px 12px;
+}
+.tabs button.active{
+ color:#ff315d;
+ border-bottom:2px solid #ff315d;
+}
+.section-title{
+ color:#aaa;
+ font-size:13px;
+ padding:20px 16px 10px;
+}
+.empty{
+ text-align:center;
+ color:#777;
+ padding:60px 15px;
+ font-size:14px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+ <div class="header">
+  <button class="back" onclick="history.back()">‹</button>
+  <div class="logo">VYRO</div>
+ </div>
+
+ <div class="search-area">
+  <div class="search-box">
+   <span>⌕</span>
+   <input
+    type="search"
+    id="searchInput"
+    placeholder="Search people and videos..."
+   >
+  </div>
+ </div>
+
+ <div class="tabs">
+  <button class="active" onclick="selectTab(this)">Top</button>
+  <button onclick="selectTab(this)">People</button>
+  <button onclick="selectTab(this)">Videos</button>
+ </div>
+
+ <div class="section-title">Discover</div>
+
+ <div class="empty" id="emptyMessage">
+  Search for people and videos on VYRO
+ </div>
+
+</div>
+
+<script>
+function selectTab(button){
+ document.querySelectorAll(".tabs button")
+ .forEach(btn=>btn.classList.remove("active"));
+
+ button.classList.add("active");
+}
+
+document.getElementById("searchInput")
+.addEventListener("input",function(){
+ const message=document.getElementById("emptyMessage");
+
+ if(this.value.trim()){
+  message.textContent="No results found yet";
+ }else{
+  message.textContent="Search for people and videos on VYRO";
+ }
+});
+</script>
+
+</body>
+</html>
