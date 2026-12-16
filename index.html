@@ -546,6 +546,103 @@ window.publishVideo=async()=>{
  }
 };
 
+  /* Home tabs: videos remain unchanged; Product shows everyone's uploads */
+window.showHomeTab = async function(tab,button){
+ document.querySelectorAll("#home .home-tabs span").forEach(el=>el.classList.remove("selected"));
+ button.classList.add("selected");
+ const feed=$("feedList");
+ const grid=$("homeProductGrid");
+
+ if(tab==="videos"){
+  grid.classList.add("hidden");
+  feed.classList.remove("hidden");
+  if(auth.currentUser) await loadFeed(auth.currentUser);
+  return;
+ }
+
+ if(tab==="following"){
+  grid.classList.add("hidden");
+  feed.classList.remove("hidden");
+  feed.replaceChildren();
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="Following feed is coming soon.";
+  feed.append(empty);
+  return;
+ }
+
+ feed.classList.add("hidden");
+ grid.classList.remove("hidden");
+ grid.replaceChildren();
+
+ const loading=document.createElement("div");
+ loading.className="home-product-empty";
+ loading.textContent="Loading products...";
+ grid.append(loading);
+
+ try{
+  const user=auth.currentUser;
+  if(!user) throw new Error("Please sign in first.");
+  const token=await user.getIdToken();
+  const response=await fetch(UPLOAD_ENDPOINT+"?view=products&public=1",{
+   headers:{Authorization:"Bearer "+token}
+  });
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.error||"Could not load products");
+
+  grid.replaceChildren();
+  const products=result.products||[];
+
+  if(!products.length){
+   const empty=document.createElement("div");
+   empty.className="home-product-empty";
+   empty.textContent="No products yet. Be the first to upload!";
+   grid.append(empty);
+   return;
+  }
+
+  products.forEach(product=>{
+   const card=document.createElement("div");
+   card.className="home-product-card";
+   const img=document.createElement("img");
+   img.src=product.photo_url;
+   img.alt=product.name||"Product";
+   img.loading="lazy";
+
+   const name=document.createElement("div");
+   name.className="home-product-name";
+   name.textContent=product.name||"Product";
+
+   const price=document.createElement("div");
+   price.className="home-product-price";
+   price.textContent="৳"+Number(product.price||0).toLocaleString("en-US");
+
+   card.append(img,name,price);
+   card.addEventListener("click",()=>openHomeProduct(product));
+   grid.append(card);
+  });
+ }catch(error){
+  grid.replaceChildren();
+  const msg=document.createElement("div");
+  msg.className="home-product-empty";
+  msg.textContent="Could not load products: "+error.message;
+  grid.append(msg);
+ }
+};
+
+function openHomeProduct(product){
+ $("homeDetailPhoto").src=product.photo_url||"";
+ $("homeDetailName").textContent=product.name||"Product";
+ $("homeDetailPrice").textContent="৳"+Number(product.price||0).toLocaleString("en-US");
+ $("homeDetailCategory").textContent=product.category||"";
+ $("homeDetailDescription").textContent=product.description||"";
+ $("homeDetailSeller").textContent="Seller: @vyro_"+String(product.user_id||"").slice(0,7);
+ $("homeProductModal").style.display="flex";
+}
+
+window.closeHomeProduct=()=>{
+ $("homeProductModal").style.display="none";
+};
 /* Load public feed with one active video sound */
 async function loadFeed(user){
  try{
