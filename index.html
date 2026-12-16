@@ -198,11 +198,11 @@ button{border:0;cursor:pointer}
     <div class="logo">VYRO</div>
     <button class="search-btn" onclick="location.href='search.html'">⌕</button>
   </div>
-  <div class="home-tabs">
-    <span class="selected">For You</span>
-    <span>Following</span>
-    <span>Product</span>
-  </div>
+<div class="home-tabs">
+  <span class="selected" onclick="showHomeTab('videos',this)">For You</span>
+  <span onclick="showHomeTab('following',this)">Following</span>
+  <span onclick="showHomeTab('products',this)">Product</span>
+</div>
  </div>
  <div id="feedList">
   <div class="video-stage"><div class="video-placeholder">VYRO</div></div>
