@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VYRO Menu</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#f5f5f5;
+ color:#111;
+}
+.header{
+ height:60px;
+ display:flex;
+ align-items:center;
+ gap:20px;
+ padding:0 18px;
+ background:white;
+ border-bottom:1px solid #eee;
+}
+.header button{font-size:28px}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.container{
+ max-width:600px;
+ margin:20px auto;
+ padding:15px;
+}
+.heading{
+ font-size:22px;
+ font-weight:bold;
+ margin:10px 0 20px;
+}
+.menu-item{
+ display:flex;
+ align-items:center;
+ gap:16px;
+ background:white;
+ padding:20px;
+ margin-bottom:12px;
+ border-radius:13px;
+ box-shadow:0 2px 8px #0000000a;
+ text-decoration:none;
+ color:#111;
+ font-size:16px;
+ font-weight:600;
+}
+.menu-icon{
+ width:45px;
+ height:45px;
+ border-radius:12px;
+ background:#f1f1f1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:23px;
+}
+.arrow{margin-left:auto;color:#999;font-size:22px}
+.logout{color:#e53935}
+.logout .menu-icon{background:#fff0f0}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+ <button onclick="history.back()">‹</button>
+ <div class="logo">VYRO</div>
+</header>
+
+<main class="container">
+ <div class="heading">Menu</div>
+
+ <a class="menu-item" href="balance.html">
+  <div class="menu-icon">💰</div>
+  <span>Balance</span>
+  <span class="arrow">›</span>
+ </a>
+
+ <a class="menu-item" href="qr.html">
+  <div class="menu-icon">▦</div>
+  <span>Your QR Code</span>
+  <span class="arrow">›</span>
+ </a>
+
+ <a class="menu-item" href="settings.html">
+  <div class="menu-icon">⚙️</div>
+  <span>Settings</span>
+  <span class="arrow">›</span>
+ </a>
+
+ <a class="menu-item logout" href="#" onclick="logoutUser();return false;">
+  <div class="menu-icon">🚪</div>
+  <span>Log Out</span>
+  <span class="arrow">›</span>
+ </a>
+</main>
+
+<script type="module">
+import {getAuth,signOut}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
+ authDomain:"bd-top-up-7cc7b.firebaseapp.com",
+ projectId:"bd-top-up-7cc7b",
+ storageBucket:"bd-top-up-7cc7b.firebasestorage.app",
+ messagingSenderId:"106650467176",
+ appId:"1:106650467176:web:204865206e7a9e3ad2b4dd"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+
+window.logoutUser=async function(){
+ if(confirm("Are you sure you want to log out?")){
+  await signOut(auth);
+  location.href="index.html";
+ }
+};
+</script>
+
+</body>
+</html>
