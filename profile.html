@@ -386,7 +386,6 @@ async function loadProducts(){
 products = (result.products || []).filter(product =>
  product.user_id === profileUserId
 );
-  products = result.products || [];
   renderProducts();
  }catch(error){
   showLoading("Could not load products. " + error.message);
