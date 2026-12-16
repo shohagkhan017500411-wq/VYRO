@@ -286,7 +286,8 @@ async function loadProfileStats(){
 
   document.getElementById("profileLikes").textContent =
    Number(result.total_likes || 0).toLocaleString("en-US");
-
+document.getElementById("uid").textContent =
+ result.profile.public_uid;
  }catch(error){
   console.error("Profile stats failed:",error);
  }
