@@ -796,22 +796,16 @@ async function loadFeed(user){
    avatar.className="creator-avatar";
    avatar.textContent="V";
 
-   let savedPhoto = "";
-
-    try {
-     const saved = JSON.parse(
-      localStorage.getItem("vyro_profile_" + auth.currentUser.uid) || "{}"
-     );
-     savedPhoto = saved.photo || "";
-    }catch(e){}
-
-    const profilePhoto = savedPhoto || auth.currentUser.photoURL;
+const profilePhoto = item.creator_photo || "";
 
     if(profilePhoto){
      const img = document.createElement("img");
      img.src = profilePhoto;
-     img.alt = "Profile";
+     img.alt = item.creator_name || "Creator profile";
+     img.loading = "lazy";
      avatar.replaceChildren(img);
+    }else{
+     avatar.textContent = (item.creator_name || "V").trim().charAt(0).toUpperCase() || "V";
   }
 
    // Like
