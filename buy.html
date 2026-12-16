@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VYRO - Buy Now</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#08080d;color:white;
+ font-family:Arial,sans-serif;padding-bottom:25px
+}
+header{
+ height:65px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 18px;
+ border-bottom:1px solid #292936
+}
+header button{
+ background:none;border:0;color:white;font-size:25px
+}
+.logo{font-size:29px;font-weight:900;color:#ff0878}
+.container{max-width:500px;margin:auto;padding:18px}
+.heading{font-size:25px;font-weight:bold;margin:12px 0 5px}
+.sub{color:#aaa;margin-bottom:20px}
+.card{
+ background:#171720;border:1px solid #30303e;
+ border-radius:17px;padding:15px;margin-bottom:16px
+}
+.product{display:flex;gap:14px;align-items:center}
+.product img{
+ width:115px;height:115px;object-fit:cover;
+ border-radius:12px;background:#292936
+}
+.product h3{margin:0 0 10px;font-size:19px}
+.price{color:#ff0878;font-size:25px;font-weight:bold}
+.section-title{font-size:18px;font-weight:bold;margin-bottom:13px}
+label{display:block;color:#ddd;margin:12px 0 7px}
+input,textarea{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #414150;background:#101018;
+ color:white;font-size:15px;outline:none
+}
+textarea{resize:vertical;min-height:75px}
+.payment{
+ display:flex;align-items:center;gap:12px;
+ border:1px solid #393947;border-radius:12px;
+ padding:14px;margin:10px 0;cursor:pointer
+}
+.payment:has(input:checked){border-color:#ff0878}
+.payment input{width:19px;accent-color:#ff0878}
+.payment span{font-size:16px}
+button.confirm{
+ width:100%;padding:17px;border:0;border-radius:13px;
+ background:linear-gradient(90deg,#ff0878,#ed0055);
+ color:white;font-size:18px;font-weight:bold;
+ margin-top:12px;cursor:pointer
+}
+.note{color:#aaa;font-size:12px;line-height:1.6;margin-top:15px}
+#notice{
+ display:none;background:#292018;color:#ffd36a;
+ border:1px solid #80602a;border-radius:12px;
+ padding:14px;margin-top:15px;line-height:1.5
+}
+</style>
+</head>
+<body>
+
+<header>
+ <button onclick="history.back()">‹</button>
+ <div class="logo">VYRO</div>
+ <button onclick="location.href='index.html'">⌂</button>
+</header>
+
+<div class="container">
+ <div class="heading">Buy Now</div>
+ <div class="sub">Complete your order</div>
+
+ <div class="card product">
+  <img id="productImage" src=""
+       alt="Product image">
+  <div>
+   <h3 id="productName">Product Name</h3>
+   <div class="price" id="productPrice">৳0</div>
+   <p style="color:#aaa;font-size:13px">VYRO Product</p>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="section-title">Your Details</div>
+
+  <label>Mobile Number</label>
+  <input id="mobile" type="tel"
+         placeholder="Enter your mobile number">
+
+  <label>Delivery Address</label>
+  <textarea id="address"
+            placeholder="Enter your full address"></textarea>
+
+  <label>Delivery Note (Optional)</label>
+  <textarea id="note"
+            placeholder="Any special request..."></textarea>
+ </div>
+
+ <div class="card">
+  <div class="section-title">Payment Method</div>
+
+  <label class="payment">
+   <input type="radio" name="payment" value="bKash">
+   <span>🩷 bKash</span>
+  </label>
+
+  <label class="payment">
+   <input type="radio" name="payment" value="Nagad">
+   <span>🟠 Nagad</span>
+  </label>
+
+  <label class="payment">
+   <input type="radio" name="payment" value="Rocket">
+   <span>🟣 Rocket</span>
+  </label>
+ </div>
+
+ <div class="card">
+  <div class="section-title">Order Summary</div>
+  <div style="display:flex;justify-content:space-between">
+   <span style="color:#aaa">Product Price</span>
+   <strong id="summaryPrice">৳0</strong>
+  </div>
+  <hr style="border-color:#30303e">
+  <div style="display:flex;justify-content:space-between">
+   <strong>Total</strong>
+   <strong class="price" id="totalPrice">৳0</strong>
+  </div>
+ </div>
+
+ <button class="confirm" onclick="confirmOrder()">
+  🛒 Confirm Payment
+ </button>
+
+ <div id="notice">
+  <strong>Checkout page ready!</strong><br>
+  এই মুহূর্তে আসল পেমেন্ট বা অর্ডার জমা দেওয়ার
+  সার্ভার সংযুক্ত নেই। পরবর্তী ধাপে Supabase
+  অর্ডার সিস্টেম যুক্ত করতে হবে।
+ </div>
+
+ <p class="note">
+  Your order will be processed after payment verification.
+  Never share your payment PIN or OTP.
+ </p>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+
+const name = params.get("name") || "Product Name";
+const price = Number(params.get("price")) || 0;
+const photo = params.get("photo") || "";
+
+document.getElementById("productName").textContent = name;
+document.getElementById("productPrice").textContent = "৳" + price;
+document.getElementById("summaryPrice").textContent = "৳" + price;
+document.getElementById("totalPrice").textContent = "৳" + price;
+
+if(photo){
+ document.getElementById("productImage").src = photo;
+}
+
+function confirmOrder(){
+ const mobile = document.getElementById("mobile").value.trim();
+ const address = document.getElementById("address").value.trim();
+ const payment = document.querySelector(
+  'input[name="payment"]:checked'
+ );
+
+ if(!mobile || !address || !payment){
+  alert("Please enter your mobile number, address and payment method.");
+  return;
+ }
+
+ document.getElementById("notice").style.display = "block";
+}
+</script>
+
+</body>
+  </html>
