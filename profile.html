@@ -689,6 +689,7 @@ onAuthStateChanged(auth,async user=>{
  }
 
  currentUser = user;
+ profileUserId = new URLSearchParams(location.search).get("user_id") || currentUser.uid;
  loadProfile(); 
  await loadProfileStats();
  const params = new URLSearchParams(location.search);
