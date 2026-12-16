@@ -206,7 +206,20 @@ button{border:0;cursor:pointer}
  </div>
  <div id="feedList">
   <div class="video-stage"><div class="video-placeholder">VYRO</div></div>
- </div>
+ </div> 
+  <div id="homeProductGrid" class="home-product-grid hidden"></div>
+
+<div class="home-product-modal" id="homeProductModal">
+  <div class="home-product-detail">
+    <button class="home-product-close" onclick="closeHomeProduct()">×</button>
+    <img id="homeDetailPhoto" src="" alt="Product">
+    <h2 id="homeDetailName"></h2>
+    <div class="home-detail-price" id="homeDetailPrice"></div>
+    <div class="home-detail-category" id="homeDetailCategory"></div>
+    <p id="homeDetailDescription"></p>
+    <div class="home-detail-seller" id="homeDetailSeller"></div>
+  </div>
+</div>
 </section>
 
 <section class="page" id="friends">
