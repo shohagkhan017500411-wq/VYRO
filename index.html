@@ -634,20 +634,23 @@ window.showHomeTab = async function(tab,button){
    price.textContent="৳"+Number(product.price||0).toLocaleString("en-US");
 
    card.append(img,name,price);
- const params=new URLSearchParams({
-  id:product.id||"",
-  name:product.name||"",
-  price:String(product.price||0),
-  photo:product.photo_url||"",
-  category:product.category||"",
-  description:product.description||"",
-  seller:"@vyro_"+String(product.user_id||"").slice(0,7)
- });
 
- location.href="product.html?"+params.toString();
-});
-   grid.append(card);
-  });
+    card.addEventListener("click",()=>{
+      const params=new URLSearchParams({
+        id:product.id||"",
+        name:product.name||"",
+        price:String(product.price||0),
+        photo:product.photo_url||"",
+        category:product.category||"",
+        description:product.description||"",
+        seller:"@vyro_"+String(product.user_id||"").slice(0,7)
+      });
+
+      location.href="product.html?"+params.toString();
+    });
+
+    grid.append(card);
+   });
  }catch(error){
   grid.replaceChildren();
   const msg=document.createElement("div");
