@@ -72,7 +72,13 @@ button{cursor:pointer;border:0;background:none;color:inherit}
  <div class="logo">VYRO</div>
  <button onclick="toggleProfileMenu()" aria-label="Menu">•••</button>
 </header>
-
+<div class="profile-menu" id="profileMenu">
+ <button onclick="openBalance()">💰 Balance</button>
+ <button onclick="openMyQR()">▦ Your QR Code</button>
+ <button onclick="openSettings()">⚙️ Settings</button>
+ <button class="logout" onclick="logoutUser()">🚪 Log Out</button>
+</div>
+ 
 <section class="profile">
  <img id="avatar" class="avatar"
  src="https://placehold.co/200x200?text=V" alt="Profile photo">
