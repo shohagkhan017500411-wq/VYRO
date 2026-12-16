@@ -382,7 +382,10 @@ async function loadProducts(){
  showLoading("Loading products...");
 
  try{
-  const result = await apiRequest(API + "?view=products");
+  const result = await apiRequest(API + "?view=products&public=1");
+products = (result.products || []).filter(product =>
+ product.user_id === profileUserId
+);
   products = result.products || [];
   renderProducts();
  }catch(error){
