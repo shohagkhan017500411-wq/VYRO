@@ -4,191 +4,299 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#ffffff">
 <title>Search - VYRO</title>
 
 <style>
-*{
- box-sizing:border-box;
- margin:0;
- padding:0;
-}
+*{box-sizing:border-box;margin:0;padding:0}
 
 body{
- background:#080808;
- color:white;
+ background:#fff;
+ color:#111;
  font-family:Arial,sans-serif;
 }
 
 .app{
- max-width:500px;
+ max-width:600px;
  min-height:100vh;
  margin:auto;
- padding-bottom:30px;
+ padding-bottom:25px;
 }
 
-.header{
- height:65px;
+.search-header{
  display:flex;
  align-items:center;
- gap:20px;
- padding:0 16px;
- border-bottom:1px solid #222;
+ gap:10px;
+ padding:14px 12px;
+ position:sticky;
+ top:0;
+ background:#fff;
+ z-index:10;
 }
 
 .back{
- background:none;
  border:0;
- color:white;
- font-size:28px;
+ background:none;
+ font-size:34px;
+ color:#111;
  cursor:pointer;
 }
 
-.logo{
- color:#ff315d;
- font-size:24px;
- font-weight:900;
- letter-spacing:2px;
-}
-
-.search-area{
- padding:20px 15px;
-}
-
 .search-box{
+ flex:1;
+ height:48px;
+ border-radius:30px;
+ background:#f0f0f0;
  display:flex;
  align-items:center;
- background:#252525;
- border-radius:25px;
- padding:0 15px;
- height:48px;
+ padding:0 14px;
 }
 
-.search-box span{
- font-size:20px;
- color:#aaa;
+.search-icon{
+ font-size:24px;
 }
 
 .search-box input{
  flex:1;
- min-width:0;
- background:none;
+ width:100%;
  border:0;
- outline:none;
+ outline:0;
+ background:transparent;
+ font-size:16px;
+ padding:8px;
+ color:#111;
+}
+
+.clear{
+ border:0;
+ background:#999;
  color:white;
- font-size:15px;
- padding:10px;
+ border-radius:50%;
+ width:23px;
+ height:23px;
+ display:none;
+}
+
+.search-btn{
+ border:0;
+ background:none;
+ color:#e83368;
+ font-size:16px;
+ font-weight:bold;
+ padding:8px;
+ cursor:pointer;
 }
 
 .tabs{
  display:flex;
- justify-content:space-around;
- padding:20px 0;
- border-bottom:1px solid #222;
+ overflow-x:auto;
+ white-space:nowrap;
+ border-bottom:1px solid #eee;
+ scrollbar-width:none;
 }
 
-.tabs button{
- background:none;
+.tabs::-webkit-scrollbar{display:none}
+
+.tab{
+ flex-shrink:0;
  border:0;
- color:#aaa;
- font-weight:bold;
- font-size:14px;
- padding:8px 12px;
+ background:none;
+ color:#777;
+ font-size:16px;
+ padding:15px 18px;
  cursor:pointer;
 }
 
-.tabs button.active{
- color:#ff315d;
- border-bottom:2px solid #ff315d;
+.tab.active{
+ color:#111;
+ font-weight:bold;
+ border-bottom:3px solid #111;
+}
+
+.filters{
+ display:flex;
+ gap:9px;
+ padding:12px;
+ overflow-x:auto;
+ scrollbar-width:none;
+}
+
+.filter{
+ flex-shrink:0;
+ border:0;
+ border-radius:12px;
+ padding:10px 17px;
+ background:#f1f1f1;
+ color:#666;
+ font-size:13px;
+ cursor:pointer;
+}
+
+.filter.active{
+ background:#111;
+ color:#fff;
+}
+
+.video-grid{
+ columns:2;
+ column-gap:8px;
+ padding:0 8px;
+}
+
+.video-card{
+ display:inline-block;
+ width:100%;
+ margin:0 0 10px;
+ border-radius:10px;
+ overflow:hidden;
+ background:#fff;
+ break-inside:avoid;
+ border:1px solid #eee;
+}
+
+.video-thumb{
+ width:100%;
+ aspect-ratio:3/4;
+ position:relative;
+ background:#eee;
+ overflow:hidden;
+}
+
+.video-thumb video{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
+ background:#eee;
+}
+
+.play-count{
+ position:absolute;
+ bottom:8px;
+ left:8px;
+ background:#0009;
+ color:white;
+ padding:5px 8px;
+ border-radius:20px;
+ font-size:12px;
+ pointer-events:none;
+}
+
+.video-info{
+ padding:8px;
+}
+
+.caption{
+ font-size:14px;
+ line-height:1.4;
+ margin-bottom:9px;
+ overflow-wrap:anywhere;
+}
+
+.creator-row{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ color:#777;
+ font-size:11px;
+ overflow-wrap:anywhere;
+}
+
+.creator-avatar{
+ width:25px;
+ height:25px;
+ flex-shrink:0;
+ border-radius:50%;
+ background:#e83368;
+ color:white;
+ display:grid;
+ place-items:center;
+ font-weight:bold;
+}
+
+.creator-name{
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
 }
 
 .section-title{
- color:#aaa;
- font-size:13px;
- padding:20px 16px 10px;
-}
-
-.empty{
- text-align:center;
- color:#777;
- padding:60px 15px;
- font-size:14px;
-}
-
-/* People cards */
-.result{
- margin:12px;
- padding:13px;
- background:#191919;
- border-radius:12px;
-}
-
-.creator{
- display:flex;
- align-items:center;
- gap:12px;
- cursor:pointer;
-}
-
-.avatar{
- width:42px;
- height:42px;
- border-radius:50%;
- background:#333;
- display:grid;
- place-items:center;
- color:#ff315d;
+ padding:15px 12px 10px;
+ font-size:15px;
  font-weight:bold;
 }
 
-.info{
+.user-card{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:12px;
+ border-bottom:1px solid #eee;
+}
+
+.user-avatar{
+ width:45px;
+ height:45px;
+ border-radius:50%;
+ background:#e83368;
+ color:#fff;
+ display:grid;
+ place-items:center;
+ font-size:20px;
+ font-weight:bold;
+}
+
+.user-info{
  flex:1;
  min-width:0;
 }
 
-.info small,
-.meta{
+.user-info small{
  display:block;
- color:#999;
- font-size:11px;
- margin-top:6px;
+ color:#888;
+ margin-top:5px;
  overflow-wrap:anywhere;
 }
 
-/* Two column video grid */
-.video-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:8px;
- padding:0 10px;
+.empty{
+ text-align:center;
+ padding:65px 15px;
+ color:#888;
+ font-size:14px;
 }
 
-.video-result{
- margin:0;
- padding:0;
- background:#191919;
- border-radius:9px;
- overflow:hidden;
- min-width:0;
-}
-
-.video-result video{
- width:100%;
- aspect-ratio:3/4;
- object-fit:cover;
- display:block;
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
  background:#000;
+ z-index:100;
+ align-items:center;
+ justify-content:center;
 }
 
-.caption{
- font-size:12px;
- padding:7px 7px 2px;
- overflow-wrap:anywhere;
+.modal.open{
+ display:flex;
 }
 
-.video-result .meta{
- padding:0 7px 8px;
- font-size:10px;
+.modal video{
+ width:100%;
+ max-height:85vh;
+ object-fit:contain;
+}
+
+.close-modal{
+ position:absolute;
+ top:20px;
+ left:18px;
+ border:0;
+ background:#333;
+ color:white;
+ width:38px;
+ height:38px;
+ border-radius:50%;
+ font-size:24px;
+ z-index:2;
 }
 
 </style>
@@ -198,35 +306,66 @@ body{
 
 <div class="app">
 
- <div class="header">
-  <button class="back" onclick="history.back()">‹</button>
-  <div class="logo">VYRO</div>
- </div>
+ <div class="search-header">
 
- <div class="search-area">
+  <button class="back" onclick="history.back()">‹</button>
+
   <div class="search-box">
-   <span>⌕</span>
+   <span class="search-icon">⌕</span>
+
    <input
     type="search"
     id="searchInput"
-    placeholder="Search people and videos..."
+    placeholder="Search VYRO..."
    >
+
+   <button class="clear" id="clearBtn">×</button>
   </div>
+
+  <button class="search-btn" id="searchBtn">Search</button>
+
  </div>
 
  <div class="tabs">
-  <button class="active" onclick="selectTab(this)">Top</button>
-  <button onclick="selectTab(this)">People</button>
-  <button onclick="selectTab(this)">Videos</button>
+
+  <button class="tab active" data-tab="Top">Top</button>
+  <button class="tab" data-tab="Videos">Videos</button>
+  <button class="tab" data-tab="Users">Users</button>
+  <button class="tab" data-tab="Photos">Photos</button>
+  <button class="tab" data-tab="Sounds">Sounds</button>
+
  </div>
 
- <div class="section-title">Discover</div>
+ <div class="filters">
 
- <div class="empty" id="emptyMessage">
-  Search for people and videos on VYRO
+  <button class="filter active" data-filter="All">All</button>
+  <button class="filter" data-filter="Unwatched">Unwatched</button>
+  <button class="filter" data-filter="Watched">Watched</button>
+  <button class="filter" data-filter="Recently uploaded">Recently uploaded</button>
+
+ </div>
+
+ <div id="results">
+
+  <div class="empty">
+   Search videos and creators on VYRO
+  </div>
+
  </div>
 
 </div>
+
+
+<!-- Video player -->
+
+<div class="modal" id="videoModal">
+
+ <button class="close-modal" id="closeModal">×</button>
+
+ <video id="modalVideo" controls playsinline></video>
+
+</div>
+
 
 <script type="module">
 
@@ -240,212 +379,369 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 
-const app=initializeApp({
+const firebaseApp=initializeApp({
+
  apiKey:"AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
+
  authDomain:"bd-top-up-7cc7b.firebaseapp.com",
+
  projectId:"bd-top-up-7cc7b",
+
  appId:"1:106650467176:web:204865206e7a9e3ad2b4dd"
+
 });
 
-const auth=getAuth(app);
+const auth=getAuth(firebaseApp);
 
 const endpoint=
 "https://gkpcyicpssvjaguwpufh.supabase.co/functions/v1/vyro-upload";
 
-const input=document.getElementById("searchInput");
-const results=document.getElementById("emptyMessage");
 
-const tabs=[
- ...document.querySelectorAll(".tabs button")
-];
+const input=document.getElementById("searchInput");
+const results=document.getElementById("results");
+const clearBtn=document.getElementById("clearBtn");
+const searchBtn=document.getElementById("searchBtn");
+
+const modal=document.getElementById("videoModal");
+const modalVideo=document.getElementById("modalVideo");
 
 let videos=[];
 let activeTab="Top";
+let activeFilter="All";
 let loaded=false;
 
+let watched=new Set(
+ JSON.parse(localStorage.getItem("vyroWatched")||"[]")
+);
 
-/* Show messages */
 
-function message(text){
- results.className="empty";
- results.textContent=text;
+function showMessage(text){
+
+ results.innerHTML="";
+
+ const box=document.createElement("div");
+ box.className="empty";
+ box.textContent=text;
+
+ results.append(box);
+
 }
 
 
-/* Add creator */
+function updateTabs(){
 
-function addCreator(uid,count){
+ document.querySelectorAll(".tab").forEach(btn=>{
 
- const card=document.createElement("div");
- card.className="result creator";
+  btn.classList.toggle(
+   "active",
+   btn.dataset.tab===activeTab
+  );
 
- const avatar=document.createElement("div");
- avatar.className="avatar";
- avatar.textContent="V";
+ });
 
- const info=document.createElement("div");
- info.className="info";
-
- const name=document.createElement("b");
- name.textContent="VYRO Creator";
-
- const id=document.createElement("small");
- id.textContent="@"+uid+" · "+count+" videos";
-
- info.append(name,id);
- card.append(avatar,info);
-
- card.onclick=()=>{
-  input.value=uid;
-  activeTab="Videos";
-  updateTabs();
-  render();
- };
-
- results.append(card);
 }
 
 
-/* Add video */
+function updateFilters(){
 
-function addVideo(video,container=results){
+ document.querySelectorAll(".filter").forEach(btn=>{
+
+  btn.classList.toggle(
+   "active",
+   btn.dataset.filter===activeFilter
+  );
+
+ });
+
+}
+
+
+function getMatchingVideos(){
+
+ const q=input.value.trim().toLowerCase();
+
+ let list=videos.filter(video=>{
+
+  return !q ||
+   (video.caption||"").toLowerCase().includes(q) ||
+   (video.user_id||"").toLowerCase().includes(q);
+
+ });
+
+
+ if(activeFilter==="Watched"){
+
+  list=list.filter(v=>watched.has(v.id));
+
+ }
+
+ if(activeFilter==="Unwatched"){
+
+  list=list.filter(v=>!watched.has(v.id));
+
+ }
+
+ if(activeFilter==="Recently uploaded"){
+
+  list=list.filter(v=>{
+
+   const date=new Date(v.created_at);
+
+   return Date.now()-date.getTime()<=7*24*60*60*1000;
+
+  });
+
+ }
+
+ return list;
+
+}
+
+
+function openVideo(video){
+
+ modalVideo.src=video.video_url;
+
+ modal.classList.add("open");
+
+ modalVideo.play().catch(()=>{});
+
+ watched.add(video.id);
+
+ localStorage.setItem(
+  "vyroWatched",
+  JSON.stringify([...watched])
+ );
+
+}
+
+
+function closeVideo(){
+
+ modalVideo.pause();
+ modalVideo.removeAttribute("src");
+ modalVideo.load();
+
+ modal.classList.remove("open");
+
+}
+
+
+document.getElementById("closeModal").onclick=closeVideo;
+
+modal.addEventListener("click",e=>{
+
+ if(e.target===modal)closeVideo();
+
+});
+
+
+function addVideo(video,grid){
 
  const card=document.createElement("div");
- card.className="result video-result";
+ card.className="video-card";
+
+ const thumb=document.createElement("div");
+ thumb.className="video-thumb";
 
  const player=document.createElement("video");
+
  player.src=video.video_url;
- player.controls=true;
+ player.muted=true;
+ player.loop=true;
+ player.autoplay=true;
  player.playsInline=true;
  player.preload="metadata";
+
+ player.addEventListener("loadeddata",()=>{
+
+  player.play().catch(()=>{});
+
+ });
+
+ const play=document.createElement("div");
+ play.className="play-count";
+ play.textContent="▶ Play";
+
+ thumb.append(player,play);
+
+ thumb.onclick=()=>openVideo(video);
+
+ const info=document.createElement("div");
+ info.className="video-info";
 
  const caption=document.createElement("div");
  caption.className="caption";
  caption.textContent=video.caption||"VYRO video";
 
- const meta=document.createElement("div");
- meta.className="meta";
- meta.textContent="Creator: "+video.user_id;
+ const creator=document.createElement("div");
+ creator.className="creator-row";
 
- card.append(player,caption,meta);
- container.append(card);
+ const avatar=document.createElement("div");
+ avatar.className="creator-avatar";
+ avatar.textContent="V";
+
+ const name=document.createElement("span");
+ name.className="creator-name";
+ name.textContent=video.user_id||"VYRO Creator";
+
+ creator.append(avatar,name);
+
+ info.append(caption,creator);
+
+ card.append(thumb,info);
+
+ grid.append(card);
+
 }
 
 
-/* Update tabs */
+function addUser(uid,total){
 
-function updateTabs(){
+ const card=document.createElement("div");
+ card.className="user-card";
 
- tabs.forEach(button=>{
-  button.classList.toggle(
-   "active",
-   button.textContent.trim()===activeTab
-  );
- });
+ const avatar=document.createElement("div");
+ avatar.className="user-avatar";
+ avatar.textContent="V";
+
+ const info=document.createElement("div");
+ info.className="user-info";
+
+ const name=document.createElement("b");
+ name.textContent="VYRO Creator";
+
+ const id=document.createElement("small");
+ id.textContent="@"+uid+" · "+total+" videos";
+
+ info.append(name,id);
+ card.append(avatar,info);
+
+ card.onclick=()=>{
+
+  input.value=uid;
+  activeTab="Videos";
+  updateTabs();
+  render();
+
+ };
+
+ results.append(card);
 
 }
 
-
-/* Search and render */
 
 function render(){
 
+ results.innerHTML="";
+
  const q=input.value.trim().toLowerCase();
 
- results.replaceChildren();
- results.className="";
+ const list=getMatchingVideos();
 
- const creators=new Map();
+ if(activeTab==="Photos" || activeTab==="Sounds"){
 
- videos.forEach(v=>{
+  showMessage(
+   activeTab+" search is not available yet."
+  );
 
-  if(
-   v.user_id &&
-   (!q || v.user_id.toLowerCase().includes(q))
-  ){
+  return;
 
-   creators.set(
-    v.user_id,
-    (creators.get(v.user_id)||0)+1
-   );
+ }
+
+
+ if(activeTab==="Users"){
+
+  const users=new Map();
+
+  videos.forEach(v=>{
+
+   if(
+    v.user_id &&
+    (!q || v.user_id.toLowerCase().includes(q))
+   ){
+
+    users.set(
+     v.user_id,
+     (users.get(v.user_id)||0)+1
+    );
+
+   }
+
+  });
+
+  if(!users.size){
+
+   showMessage("No creators found.");
+   return;
 
   }
 
- });
+  const heading=document.createElement("div");
+  heading.className="section-title";
+  heading.textContent="Creators";
+
+  results.append(heading);
+
+  users.forEach((total,uid)=>addUser(uid,total));
+
+  return;
+
+ }
 
 
- const matchingVideos=videos.filter(v=>
+ if(activeTab==="Top"){
 
-  !q ||
+  const users=new Map();
 
-  (v.caption||"").toLowerCase().includes(q) ||
+  videos.forEach(v=>{
 
-  (v.user_id||"").toLowerCase().includes(q)
+   if(v.user_id && (!q || v.user_id.toLowerCase().includes(q))){
 
- );
+    users.set(
+     v.user_id,
+     (users.get(v.user_id)||0)+1
+    );
 
+   }
 
- let count=0;
+  });
 
-
- /* People results */
-
- if(activeTab==="Top" || activeTab==="People"){
-
-  if(creators.size){
+  if(users.size){
 
    const heading=document.createElement("div");
    heading.className="section-title";
-   heading.textContent="People";
+   heading.textContent="Creators";
 
    results.append(heading);
 
-   creators.forEach((total,uid)=>{
-
-    addCreator(uid,total);
-    count++;
-
-   });
+   users.forEach((total,uid)=>addUser(uid,total));
 
   }
 
  }
 
 
- /* Video results - two columns */
+ if(list.length){
 
- if(activeTab==="Top" || activeTab==="Videos"){
+  const heading=document.createElement("div");
+  heading.className="section-title";
+  heading.textContent="Videos";
 
-  if(matchingVideos.length){
+  results.append(heading);
 
-   const heading=document.createElement("div");
-   heading.className="section-title";
-   heading.textContent="Videos";
+  const grid=document.createElement("div");
+  grid.className="video-grid";
 
-   results.append(heading);
+  results.append(grid);
 
-   const grid=document.createElement("div");
-   grid.className="video-grid";
+  list.forEach(video=>addVideo(video,grid));
 
-   results.append(grid);
+ }else if(activeTab==="Videos" || activeTab==="Top"){
 
-   matchingVideos.forEach(video=>{
-
-    addVideo(video,grid);
-    count++;
-
-   });
-
-  }
-
- }
-
-
- if(!count){
-
-  message(
+  showMessage(
    q
-   ? "No matching results found."
+   ? "No matching videos found."
    : "No approved videos found yet."
   );
 
@@ -454,46 +750,88 @@ function render(){
 }
 
 
-/* Tab click */
+document.querySelectorAll(".tab").forEach(btn=>{
 
-window.selectTab=function(button){
+ btn.addEventListener("click",()=>{
 
- activeTab=button.textContent.trim();
+  activeTab=btn.dataset.tab;
 
- updateTabs();
-
- if(loaded){
+  updateTabs();
   render();
- }
+
+ });
+
+});
+
+
+document.querySelectorAll(".filter").forEach(btn=>{
+
+ btn.addEventListener("click",()=>{
+
+  activeFilter=btn.dataset.filter;
+
+  updateFilters();
+  render();
+
+ });
+
+});
+
+
+input.addEventListener("input",()=>{
+
+ clearBtn.style.display=input.value?"block":"none";
+
+ if(loaded)render();
+
+});
+
+
+clearBtn.onclick=()=>{
+
+ input.value="";
+ clearBtn.style.display="none";
+
+ if(loaded)render();
 
 };
 
 
-/* Search input */
+searchBtn.onclick=()=>{
 
-input.addEventListener("input",()=>{
+ if(loaded)render();
 
- if(loaded){
-  render();
+};
+
+
+input.addEventListener("keydown",e=>{
+
+ if(e.key==="Enter"){
+
+  if(loaded)render();
+
+  input.blur();
+
  }
 
 });
 
 
-/* Load videos from Supabase */
+/* Load approved videos */
 
 onAuthStateChanged(auth,async user=>{
 
  if(!user){
 
-  message("Please sign in to search VYRO.");
+  showMessage("Please sign in to search VYRO.");
+
   return;
 
  }
 
  if(loaded)return;
 
- message("Loading videos...");
+ showMessage("Loading videos...");
 
  try{
 
@@ -523,9 +861,7 @@ onAuthStateChanged(auth,async user=>{
 
  }catch(error){
 
-  message(
-   "Could not load videos: "+error.message
-  );
+  showMessage("Could not load videos: "+error.message);
 
  }
 
