@@ -119,7 +119,7 @@ onAuthStateChanged(auth,user=>{
  const uid = makeUID(user.uid);
 
  profileURL = new URL("profile.html",location.href).href;
- profileURL += "?uid=" + encodeURIComponent(uid);
+ profileURL += "?user_id=" + encodeURIComponent(user.uid);
 
  qrImageURL =
   "https://api.qrserver.com/v1/create-qr-code/?size=500x500&data="
