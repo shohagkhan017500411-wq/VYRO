@@ -340,7 +340,9 @@ function showApp(user){
   img.alt="Profile";
   $("profilePic").replaceChildren(img);
  }
- goPage("home");
+ const requestedPage = new URLSearchParams(location.search).get("page");
+const allowedPages = ["home","friends","uploadPage","inbox"];
+goPage(allowedPages.includes(requestedPage) ? requestedPage : "home");
 }
 
 function showLogin(){
