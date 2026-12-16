@@ -598,6 +598,23 @@ window.saveProfile = async function(){
  try{
   await updateProfile(currentUser,{displayName:name});
 
+  const token = await currentUser.getIdToken();
+  const profileForm = new FormData();
+  profileForm.append("type", file ? "profile_photo" : "profile_data");
+  profileForm.append("name", name);
+  profileForm.append("username", username);
+  if(file) profileForm.append("photo", file);
+
+  const profileResponse = await fetch(API,{
+   method:"POST",
+   headers:{Authorization:"Bearer "+token},
+   body:profileForm
+  });
+
+  const profileResult = await profileResponse.json();
+  if(!profileResponse.ok) throw new Error(profileResult.error || "Profile sync failed");
+  if(profileResult.photo_url) photo = profileResult.photo_url;
+
   localStorage.setItem(profileKey(),JSON.stringify({
    name,username,bio,link,photo
   }));
