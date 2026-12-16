@@ -11,7 +11,7 @@
 body{background:#000;color:#fff;font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{border:0;cursor:pointer}
-.app{max-width:500px;min-height:100dvh;margin:auto;background:#080808;padding-bottom:25px}
+.app{max-width:500px;min-height:100dvh;margin:auto;background:#080808;padding-bottom:30px}
 header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #292929}
 header button{background:none;color:white;font-size:27px}
 .logo{font-size:23px;font-weight:900;letter-spacing:2px;color:#ff315d}
@@ -25,31 +25,27 @@ h2{font-size:21px;margin:8px 0 18px}
 .choice small{display:block;color:#999;margin-top:6px}
 .preview{height:min(58vh,570px);background:#171717;border-radius:14px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .preview video{height:100%;width:100%;object-fit:contain;background:#000}
-.preview img{max-width:100%;max-height:100%;object-fit:contain}
 .placeholder{color:#999;text-align:center;padding:25px}
 .placeholder strong{display:block;font-size:50px;margin-bottom:10px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pink{background:#ff315d;color:white;border-radius:10px;padding:13px 18px;font-weight:bold}
 .dark{background:#292929;color:white;border-radius:10px;padding:12px 16px}
 .full{width:100%;margin-top:15px}
-.tools{display:flex;gap:9px;overflow-x:auto;padding:14px 0}
-.tools button{background:#292929;color:white;padding:11px 15px;border-radius:22px;white-space:nowrap}
-.tools button.active{background:#ff315d}
 .field{margin:17px 0}
 .field label{display:block;font-size:13px;color:#bbb;margin-bottom:8px}
 .field input,.field textarea,.field select{width:100%;padding:13px;border:1px solid #444;border-radius:10px;background:#191919;color:white}
 .field textarea{min-height:95px;resize:vertical}
-.field input[type=range]{padding:0}
-.bottom-action{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,500px);padding:12px 16px;background:#080808;border-top:1px solid #292929}
+.tools{display:flex;gap:9px;overflow-x:auto;padding:14px 0}
+.tools button,.edit-menu button{background:#292929;color:white;padding:11px 15px;border-radius:22px;white-space:nowrap}
+.tools button.active,.edit-menu button.active{background:#ff315d}
+.bottom-action{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,500px);padding:12px 16px;background:#080808;border-top:1px solid #292929;z-index:5}
 .bottom-action button{width:100%}
 .status{font-size:12px;color:#ffb7c5;margin-top:12px;overflow-wrap:anywhere}
 .hidden{display:none!important}
 .music-top{text-align:center;padding:12px}
 .music-top button{background:#292929;color:white;padding:10px 18px;border-radius:22px}
-.edit-layout{position:relative}
 .edit-menu{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
-.edit-menu button{background:#292929;color:white;padding:10px 13px;border-radius:20px;white-space:nowrap}
-.edit-menu button.active{background:#ff315d}
+.edit-menu button{padding:10px 13px}
 .editor-controls{background:#171717;padding:14px;border-radius:12px}
 .editor-controls input,.editor-controls select{width:100%;margin:8px 0}
 .product-photo{height:230px;background:#171717;border:1px dashed #555;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -58,6 +54,7 @@ h2{font-size:21px;margin:8px 0 18px}
 </head>
 <body>
 <div class="app">
+
 <header>
  <button onclick="goBack()">‹</button>
  <b id="headerTitle">Create</b>
@@ -77,7 +74,7 @@ h2{font-size:21px;margin:8px 0 18px}
  </button>
 </section>
 
-<!-- VIDEO PICKER / PREVIEW -->
+<!-- VIDEO UPLOAD -->
 <section class="page" id="videoPage">
  <div class="music-top">
   <button onclick="document.getElementById('musicFile').click()">♫ Add Music</button>
@@ -96,11 +93,11 @@ h2{font-size:21px;margin:8px 0 18px}
  </div>
  <p class="status" id="videoStatus">Choose a video to continue.</p>
  <div class="bottom-action">
-  <button class="pink" onclick="showPage('postPage','New Post')">Next</button>
+  <button class="pink" onclick="goToPost()">Next</button>
  </div>
 </section>
 
-<!-- EDIT PAGE -->
+<!-- VIDEO EDIT -->
 <section class="page" id="editPage">
  <div class="preview">
   <video id="editPreview" class="hidden" playsinline controls></video>
@@ -161,14 +158,24 @@ h2{font-size:21px;margin:8px 0 18px}
  <p class="status" id="postStatus"></p>
 </section>
 
-<!-- PRODUCT IMAGE PICKER -->
+<!-- PRODUCT PHOTO SELECTION PAGE -->
 <section class="page" id="productPage">
  <h2>Product Upload</h2>
  <div class="product-photo" id="productPhoto">
   <div class="placeholder">📷<br>Select one product photo</div>
  </div>
- <button class="dark full" onclick="document.getElementById('productFile').click()">Choose Photo</button>
+ <button class="dark full" onclick="document.getElementById('productFile').click()">Choose One Photo</button>
  <input id="productFile" type="file" accept="image/*" hidden>
+ <button class="pink full" onclick="continueProduct()">Next</button>
+ <p class="status" id="productStatus">Select one product photo.</p>
+</section>
+
+<!-- PRODUCT DETAILS PAGE -->
+<section class="page" id="productDetailsPage">
+ <h2>Product Details</h2>
+ <div class="product-photo" id="productDetailsPhoto">
+  <div class="placeholder">Product Photo</div>
+ </div>
  <div class="field">
   <label>Product Name</label>
   <input id="productName" placeholder="Enter product name">
@@ -193,8 +200,9 @@ h2{font-size:21px;margin:8px 0 18px}
   </select>
  </div>
  <button class="pink full" onclick="publishProduct()">PUBLISH PRODUCT</button>
- <p class="status" id="productStatus"></p>
+ <p class="status" id="productDetailsStatus"></p>
 </section>
+
 </div>
 
 <script type="module">
@@ -221,57 +229,85 @@ let videoURL=null;
 let musicURL=null;
 let productFile=null;
 let productURL=null;
-let previousPage="chooser";
-let editSettings={filter:"none",text:"",speed:1,volume:1,rotation:0,crop:"contain"};
+
+let editSettings={
+ filter:"none",
+ text:"",
+ speed:1,
+ volume:1,
+ rotation:0,
+ crop:"contain"
+};
 
 onAuthStateChanged(auth,u=>{
  user=u;
  if(!u)location.href="index.html";
 });
 
-const pages=["chooser","videoPage","editPage","postPage","productPage"];
+const pages=[
+ "chooser","videoPage","editPage","postPage",
+ "productPage","productDetailsPage"
+];
 
 window.showPage=(id,title)=>{
  pages.forEach(p=>$(p).classList.toggle("active",p===id));
  $("headerTitle").textContent=title;
- if(id==="editPage"){
-  previousPage="videoPage";
-  syncEditPreview();
- }
+ if(id==="editPage")syncEditPreview();
  if(id==="postPage")syncPostPreview();
  window.scrollTo(0,0);
 };
 
 window.goBack=()=>{
  const current=pages.find(p=>$(p).classList.contains("active"));
- if(current==="editPage")showPage("videoPage","Video Upload");
- else if(current==="postPage")showPage("videoPage","Video Upload");
- else showPage("chooser","Create");
+
+ if(current==="editPage"||current==="postPage"){
+  showPage("videoPage","Video Upload");
+ }else if(current==="productDetailsPage"){
+  showPage("productPage","Product Upload");
+ }else{
+  showPage("chooser","Create");
+ }
 };
 
+/* VIDEO PICKER */
 window.openVideoPicker=()=>{
  const input=document.createElement("input");
  input.type="file";
  input.accept="video/*";
+
  input.onchange=()=>{
   const file=input.files[0];
   if(!file)return;
+
+  if(!file.type.startsWith("video/")){
+   alert("Please choose a video.");
+   return;
+  }
+
   if(file.size>50*1048576){
    alert("Maximum video size is 50 MB.");
    return;
   }
+
   videoFile=file;
+
   if(videoURL)URL.revokeObjectURL(videoURL);
   videoURL=URL.createObjectURL(file);
+
   $("videoPreview").src=videoURL;
   $("videoPreview").classList.remove("hidden");
   $("videoPlaceholder").classList.add("hidden");
-  $("videoStatus").textContent=file.name+" · "+(file.size/1048576).toFixed(1)+" MB";
+
+  $("videoStatus").textContent=
+   file.name+" · "+(file.size/1048576).toFixed(1)+" MB";
+
   showPage("videoPage","Video Upload");
  };
+
  input.click();
 };
 
+/* VIDEO EDITOR */
 function syncEditPreview(){
  if(!videoURL)return;
  $("editPreview").src=videoURL;
@@ -287,26 +323,69 @@ function syncPostPreview(){
  $("postPlaceholder").classList.add("hidden");
 }
 
+window.goToPost=()=>{
+ if(!videoFile){
+  $("videoStatus").textContent="Please select a video first.";
+  return;
+ }
+ showPage("postPage","New Post");
+};
+
 window.editTool=(tool,button)=>{
- document.querySelectorAll(".edit-menu button").forEach(b=>b.classList.remove("active"));
+ document.querySelectorAll(".edit-menu button")
+  .forEach(b=>b.classList.remove("active"));
  button.classList.add("active");
+
  const c=$("editorControls");
 
  if(tool==="filter"){
-  c.innerHTML='<p>Choose a filter</p><div class="tools"><button onclick="chooseFilter(\'none\')">Original</button><button onclick="chooseFilter(\'grayscale(1)\')">B&W</button><button onclick="chooseFilter(\'sepia(.7)\')">Vintage</button><button onclick="chooseFilter(\'contrast(1.3) saturate(1.4)\')">Vivid</button><button onclick="chooseFilter(\'brightness(1.2)\')">Bright</button></div>';
+  c.innerHTML=`
+   <p>Choose a filter</p>
+   <div class="tools">
+    <button onclick="chooseFilter('none')">Original</button>
+    <button onclick="chooseFilter('grayscale(1)')">B&W</button>
+    <button onclick="chooseFilter('sepia(.7)')">Vintage</button>
+    <button onclick="chooseFilter('contrast(1.3) saturate(1.4)')">Vivid</button>
+    <button onclick="chooseFilter('brightness(1.2)')">Bright</button>
+   </div>`;
  }
+
  if(tool==="text"){
-  c.innerHTML='<label>Text on video</label><input id="editText" placeholder="Enter text"><button class="dark" onclick="setEditText()">Apply Text</button>';
+  c.innerHTML=`
+   <label>Text on video</label>
+   <input id="editText" placeholder="Enter text">
+   <button class="dark" onclick="setEditText()">Apply Text</button>`;
  }
+
  if(tool==="speed"){
-  c.innerHTML='<label>Playback speed</label><select id="editSpeed" onchange="setSpeed(this.value)"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>';
+  c.innerHTML=`
+   <label>Playback speed</label>
+   <select id="editSpeed" onchange="setSpeed(this.value)">
+    <option value=".5">0.5x</option>
+    <option value=".75">0.75x</option>
+    <option value="1" selected>1x</option>
+    <option value="1.5">1.5x</option>
+    <option value="2">2x</option>
+   </select>`;
  }
+
  if(tool==="volume"){
-  c.innerHTML='<label>Video volume</label><input type="range" min="0" max="1" step=".1" value="'+editSettings.volume+'" oninput="setVolume(this.value)">';
+  c.innerHTML=`
+   <label>Video volume</label>
+   <input type="range" min="0" max="1" step=".1"
+   value="${editSettings.volume}"
+   oninput="setVolume(this.value)">`;
  }
+
  if(tool==="crop"){
-  c.innerHTML='<label>Video fit</label><select onchange="setCrop(this.value)"><option value="contain">Fit</option><option value="cover">Fill</option></select>';
+  c.innerHTML=`
+   <label>Video fit</label>
+   <select onchange="setCrop(this.value)">
+    <option value="contain">Fit</option>
+    <option value="cover">Fill</option>
+   </select>`;
  }
+
  if(tool==="rotate"){
   c.innerHTML='<label>Rotate video</label><button class="dark" onclick="rotateVideo()">Rotate 90°</button>';
  }
@@ -319,7 +398,7 @@ window.chooseFilter=f=>{
 
 window.setEditText=()=>{
  editSettings.text=$("editText").value;
- $("editStatus").textContent="Text preview updated.";
+ $("editStatus").textContent="Text setting saved for preview.";
 };
 
 window.setSpeed=v=>{
@@ -357,68 +436,119 @@ window.saveEdits=()=>{
   return;
  }
  applyEditPreview();
- $("editStatus").textContent="Your editing settings have been saved for this preview.";
+ $("editStatus").textContent=
+  "Editing settings saved for this preview.";
  showPage("videoPage","Video Upload");
 };
 
+/* MUSIC PREVIEW */
 $("musicFile").addEventListener("change",e=>{
  const file=e.target.files[0];
  if(!file)return;
+
  if(musicURL)URL.revokeObjectURL(musicURL);
  musicURL=URL.createObjectURL(file);
+
  $("musicPreview").src=musicURL;
  $("musicPreview").classList.remove("hidden");
  $("musicPreview").play().catch(()=>{});
 });
 
+/* PRODUCT PHOTO PICKER */
 window.openProductPicker=()=>{
+ showPage("productPage","Product Upload");
  $("productFile").click();
 };
 
 $("productFile").addEventListener("change",e=>{
  const file=e.target.files[0];
  if(!file)return;
+
  if(!file.type.startsWith("image/")){
   alert("Please select an image.");
   return;
  }
+
  productFile=file;
+
  if(productURL)URL.revokeObjectURL(productURL);
  productURL=URL.createObjectURL(file);
- $("productPhoto").innerHTML='<img src="'+productURL+'" alt="Product photo">';
- $("productStatus").textContent="One photo selected.";
+
+ $("productPhoto").innerHTML=
+  '<img src="'+productURL+'" alt="Product photo">';
+
+ $("productStatus").textContent="Photo selected successfully.";
 });
 
-window.publishProduct=()=>{
+/* PRODUCT DETAILS PAGE */
+window.continueProduct=()=>{
  if(!productFile){
-  $("productStatus").textContent="Please select one product photo.";
+  $("productStatus").textContent=
+   "Please select one photo first.";
   return;
  }
+
+ $("productDetailsPhoto").innerHTML=
+  '<img src="'+productURL+'" alt="Product photo">';
+
+ showPage("productDetailsPage","Product Details");
+};
+
+/* PRODUCT PUBLISH */
+window.publishProduct=()=>{
+ if(!productFile){
+  $("productDetailsStatus").textContent=
+   "Please select a product photo.";
+  return;
+ }
+
  const name=$("productName").value.trim();
  const price=$("productPrice").value;
  const description=$("productDescription").value.trim();
  const category=$("productCategory").value;
 
- if(!name||!price||!description||!category){
-  $("productStatus").textContent="Please fill in all product details.";
+ if(!name||!price||Number(price)<=0||!description||!category){
+  $("productDetailsStatus").textContent=
+   "Please fill in all product details correctly.";
   return;
  }
 
- const products=JSON.parse(localStorage.getItem("vyro_products")||"[]");
- products.push({
-  name,price,description,category,
-  photo:productURL,
-  createdAt:new Date().toISOString()
- });
- localStorage.setItem("vyro_products",JSON.stringify(products));
- $("productStatus").textContent="Product details saved on this device.";
+ try{
+  const products=JSON.parse(
+   localStorage.getItem("vyro_products")||"[]"
+  );
+
+  products.push({
+   name,
+   price,
+   description,
+   category,
+   photo:productURL,
+   createdAt:new Date().toISOString()
+  });
+
+  localStorage.setItem(
+   "vyro_products",
+   JSON.stringify(products)
+  );
+
+  $("productDetailsStatus").textContent=
+   "Product details saved on this device.";
+
+ }catch(error){
+  $("productDetailsStatus").textContent=
+   "Could not save product details on this device.";
+ }
 };
 
+/* VIDEO POST */
 window.publishVideo=async()=>{
  if(!user||!videoFile){
-  $("postStatus").textContent="Please select a video first.";
+  $("postStatus").textContent=
+   "Please select a video first.";
   return;
  }
+
  const btn=$("postButton");
  btn.disabled=true;
  btn.textContent="UPLOADING...";
@@ -427,6 +557,7 @@ window.publishVideo=async()=>{
  try{
   const token=await user.getIdToken(true);
   const form=new FormData();
+
   form.append("video",videoFile);
   form.append("caption",$("caption").value||"");
 
@@ -435,13 +566,19 @@ window.publishVideo=async()=>{
    headers:{Authorization:"Bearer "+token},
    body:form
   });
+
   const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Upload failed");
+
+  if(!response.ok){
+   throw new Error(data.error||"Upload failed");
+  }
 
   $("postStatus").textContent="Video posted successfully!";
   location.href="index.html?page=home";
+
  }catch(error){
-  $("postStatus").textContent="Upload error: "+error.message;
+  $("postStatus").textContent=
+   "Upload error: "+error.message;
   btn.disabled=false;
   btn.textContent="POST";
  }
