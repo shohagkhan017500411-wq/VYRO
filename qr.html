@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your QR Code - VYRO</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#fff;
+ color:#111;
+ min-height:100vh;
+}
+.header{
+ height:60px;
+ display:flex;
+ align-items:center;
+ gap:18px;
+ padding:0 18px;
+ border-bottom:1px solid #eee;
+}
+.header button{
+ border:0;
+ background:none;
+ font-size:30px;
+ cursor:pointer;
+}
+.header h2{font-size:19px}
+.container{
+ max-width:500px;
+ margin:55px auto;
+ padding:20px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:30px;
+}
+#qrCode{
+ width:250px;
+ height:250px;
+ object-fit:contain;
+}
+.share{
+ width:100%;
+ max-width:300px;
+ padding:15px;
+ border:0;
+ border-radius:10px;
+ background:#111;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.loading{
+ color:#888;
+ font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+ <button onclick="history.back()">‹</button>
+ <h2>Your QR Code</h2>
+</header>
+
+<main class="container">
+ <p class="loading" id="loading">Loading QR Code...</p>
+
+ <img id="qrCode" alt="Your VYRO QR Code"
+ style="display:none">
+
+ <button class="share" onclick="shareQR()">
+  ↗ Share
+ </button>
+</main>
+
+<script type="module">
+import {initializeApp}
+ from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {getAuth,onAuthStateChanged}
+ from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
+ authDomain:"bd-top-up-7cc7b.firebaseapp.com",
+ projectId:"bd-top-up-7cc7b",
+ storageBucket:"bd-top-up-7cc7b.firebasestorage.app",
+ messagingSenderId:"106650467176",
+ appId:"1:106650467176:web:204865206e7a9e3ad2b4dd"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+let profileURL = "";
+let qrImageURL = "";
+
+function makeUID(firebaseUID){
+ let hash = 0;
+ for(let i=0;i<firebaseUID.length;i++){
+  hash = (hash * 31 + firebaseUID.charCodeAt(i)) >>> 0;
+ }
+ return String(1000000 + (hash % 9000000));
+}
+
+onAuthStateChanged(auth,user=>{
+ if(!user){
+  location.href="index.html";
+  return;
+ }
+
+ const uid = makeUID(user.uid);
+
+ profileURL = new URL("profile.html",location.href).href;
+ profileURL += "?uid=" + encodeURIComponent(uid);
+
+ qrImageURL =
+  "https://api.qrserver.com/v1/create-qr-code/?size=500x500&data="
+  + encodeURIComponent(profileURL);
+
+ const qr = document.getElementById("qrCode");
+ qr.src = qrImageURL;
+
+ qr.onload = ()=>{
+  qr.style.display="block";
+  document.getElementById("loading").style.display="none";
+ };
+
+ qr.onerror = ()=>{
+  document.getElementById("loading").textContent =
+   "QR Code could not load. Please refresh.";
+ };
+});
+
+window.shareQR = async function(){
+ if(!profileURL) return;
+
+ try{
+  const response = await fetch(qrImageURL);
+  const blob = await response.blob();
+  const file = new File([blob],"VYRO-QR.png",{type:"image/png"});
+
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({
+    title:"My VYRO QR Code",
+    files:[file]
+   });
+  }else if(navigator.share){
+   await navigator.share({
+    title:"My VYRO Profile",
+    url:profileURL
+   });
+  }else{
+   await navigator.clipboard.writeText(profileURL);
+   alert("Profile link copied!");
+  }
+ }catch(error){
+  if(error.name !== "AbortError"){
+   alert("Could not share QR Code.");
+  }
+ }
+};
+</script>
+
+</body>
+</html>
