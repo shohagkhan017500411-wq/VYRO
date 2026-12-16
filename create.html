@@ -61,7 +61,6 @@ h2{font-size:21px;margin:8px 0 18px}
  <div class="logo">VYRO</div>
 </header>
 
-<!-- CREATE CHOOSER -->
 <section class="page active" id="chooser">
  <h2>What would you like to upload?</h2>
  <button class="choice" onclick="openVideoPicker()">
@@ -74,7 +73,6 @@ h2{font-size:21px;margin:8px 0 18px}
  </button>
 </section>
 
-<!-- VIDEO UPLOAD -->
 <section class="page" id="videoPage">
  <div class="music-top">
   <button onclick="document.getElementById('musicFile').click()">♫ Add Music</button>
@@ -97,7 +95,6 @@ h2{font-size:21px;margin:8px 0 18px}
  </div>
 </section>
 
-<!-- VIDEO EDIT -->
 <section class="page" id="editPage">
  <div class="preview">
   <video id="editPreview" class="hidden" playsinline controls></video>
@@ -118,7 +115,6 @@ h2{font-size:21px;margin:8px 0 18px}
  <p class="status" id="editStatus"></p>
 </section>
 
-<!-- NEW POST -->
 <section class="page" id="postPage">
  <h2>New Post</h2>
  <div class="preview" style="height:220px">
@@ -158,19 +154,17 @@ h2{font-size:21px;margin:8px 0 18px}
  <p class="status" id="postStatus"></p>
 </section>
 
-<!-- PRODUCT PHOTO SELECTION PAGE -->
 <section class="page" id="productPage">
  <h2>Product Upload</h2>
  <div class="product-photo" id="productPhoto">
   <div class="placeholder">📷<br>Select one product photo</div>
  </div>
  <button class="dark full" onclick="document.getElementById('productFile').click()">Choose One Photo</button>
- <input id="productFile" type="file" accept="image/*" hidden>
+ <input id="productFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
  <button class="pink full" onclick="continueProduct()">Next</button>
  <p class="status" id="productStatus">Select one product photo.</p>
 </section>
 
-<!-- PRODUCT DETAILS PAGE -->
 <section class="page" id="productDetailsPage">
  <h2>Product Details</h2>
  <div class="product-photo" id="productDetailsPhoto">
@@ -178,15 +172,15 @@ h2{font-size:21px;margin:8px 0 18px}
  </div>
  <div class="field">
   <label>Product Name</label>
-  <input id="productName" placeholder="Enter product name">
+  <input id="productName" maxlength="100" placeholder="Enter product name">
  </div>
  <div class="field">
   <label>Price</label>
-  <input id="productPrice" type="number" min="0" placeholder="Enter price">
+  <input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Enter price">
  </div>
  <div class="field">
   <label>Description</label>
-  <textarea id="productDescription" placeholder="Write product details..."></textarea>
+  <textarea id="productDescription" maxlength="2000" placeholder="Write product details..."></textarea>
  </div>
  <div class="field">
   <label>Category</label>
@@ -199,7 +193,7 @@ h2{font-size:21px;margin:8px 0 18px}
    <option>Other</option>
   </select>
  </div>
- <button class="pink full" onclick="publishProduct()">PUBLISH PRODUCT</button>
+ <button class="pink full" id="productPublishButton" onclick="publishProduct()">PUBLISH PRODUCT</button>
  <p class="status" id="productDetailsStatus"></p>
 </section>
 
@@ -464,8 +458,13 @@ $("productFile").addEventListener("change",e=>{
  const file=e.target.files[0];
  if(!file)return;
 
- if(!file.type.startsWith("image/")){
-  alert("Please select an image.");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  alert("Please select a JPG, PNG or WebP image.");
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  alert("Maximum photo size is 5 MB.");
   return;
  }
 
@@ -494,50 +493,95 @@ window.continueProduct=()=>{
  showPage("productDetailsPage","Product Details");
 };
 
-/* PRODUCT PUBLISH */
-window.publishProduct=()=>{
+/* PRODUCT PUBLISH - UPLOAD TO SUPABASE */
+window.publishProduct=async()=>{
+ if(!user){
+  $("productDetailsStatus").textContent="Please sign in first.";
+  return;
+ }
+
  if(!productFile){
-  $("productDetailsStatus").textContent=
-   "Please select a product photo.";
+  $("productDetailsStatus").textContent="Please select a product photo.";
   return;
  }
 
  const name=$("productName").value.trim();
- const price=$("productPrice").value;
+ const price=Number($("productPrice").value);
  const description=$("productDescription").value.trim();
  const category=$("productCategory").value;
 
- if(!name||!price||Number(price)<=0||!description||!category){
+ if(!name||!Number.isFinite(price)||price<=0||!description||!category){
   $("productDetailsStatus").textContent=
    "Please fill in all product details correctly.";
   return;
  }
 
- try{
-  const products=JSON.parse(
-   localStorage.getItem("vyro_products")||"[]"
-  );
+ const btn=$("productPublishButton");
+ btn.disabled=true;
+ btn.textContent="PUBLISHING...";
+ $("productDetailsStatus").textContent="Uploading product photo...";
 
-  products.push({
-   name,
-   price,
-   description,
-   category,
-   photo:productURL,
-   createdAt:new Date().toISOString()
+ try{
+  const token=await user.getIdToken(true);
+
+  const form=new FormData();
+  form.append("type","product");
+  form.append("photo",productFile);
+  form.append("name",name);
+  form.append("price",String(price));
+  form.append("description",description);
+  form.append("category",category);
+
+  const response=await fetch(UPLOAD_ENDPOINT,{
+   method:"POST",
+   headers:{
+    Authorization:"Bearer "+token
+   },
+   body:form
   });
 
-  localStorage.setItem(
-   "vyro_products",
-   JSON.stringify(products)
-  );
+  let data={};
+  try{
+   data=await response.json();
+  }catch(e){}
+
+  if(!response.ok){
+   throw new Error(data.error||"Product upload failed.");
+  }
 
   $("productDetailsStatus").textContent=
-   "Product details saved on this device.";
+   "Product published successfully!";
+
+  alert("Product published successfully!");
+
+  productFile=null;
+
+  if(productURL){
+   URL.revokeObjectURL(productURL);
+   productURL=null;
+  }
+
+  $("productFile").value="";
+  $("productName").value="";
+  $("productPrice").value="";
+  $("productDescription").value="";
+  $("productCategory").value="";
+
+  $("productPhoto").innerHTML=
+   '<div class="placeholder">📷<br>Select one product photo</div>';
+
+  $("productDetailsPhoto").innerHTML=
+   '<div class="placeholder">Product Photo</div>';
+
+  setTimeout(()=>{
+   location.href="profile.html";
+  },700);
 
  }catch(error){
   $("productDetailsStatus").textContent=
-   "Could not save product details on this device.";
+   "Upload error: "+error.message;
+  btn.disabled=false;
+  btn.textContent="PUBLISH PRODUCT";
  }
 };
 
