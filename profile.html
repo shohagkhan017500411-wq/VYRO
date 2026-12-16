@@ -227,36 +227,57 @@ function savedProfile(){
  }
 }
 
-function loadProfile(){
- const saved = savedProfile();
+async function loadProfile(){
+ const isOwnProfile = profileUserId === currentUser.uid;
+ let profile = {};
 
- document.getElementById("name").textContent =
-  saved.name || currentUser.displayName || "VYRO USER";
+ if(isOwnProfile){
+  profile = savedProfile();
+  document.getElementById("name").textContent =
+   profile.name || currentUser.displayName || "VYRO USER";
+  document.getElementById("username").textContent =
+   "@" + (profile.username || ("vyro_" + currentUser.uid.slice(0,7)));
+  photoData = profile.photo || currentUser.photoURL || "";
+  document.getElementById("bio").textContent =
+   profile.bio || "Welcome to my VYRO profile! ✨";
+ }else{
+  try{
+   const result = await apiRequest(
+    API + "?view=profile_stats&user_id=" + encodeURIComponent(profileUserId)
+   );
+   profile = result.profile || {};
+   document.getElementById("name").textContent =
+    profile.display_name || "VYRO USER";
+   document.getElementById("username").textContent =
+    "@" + (profile.username || ("vyro_" + profileUserId.slice(0,7)));
+   photoData = profile.photo_url || "";
+   document.getElementById("bio").textContent = "Welcome to my VYRO profile! ✨";
+  }catch(error){
+   console.error("Profile load failed:",error);
+   document.getElementById("name").textContent = "VYRO USER";
+   document.getElementById("username").textContent = "@vyro_user";
+   photoData = "";
+  }
+ }
 
- document.getElementById("username").textContent =
-  "@" + (saved.username || ("vyro_" + currentUser.uid.slice(0,7)));
+ document.getElementById("uid").textContent = makeUID(profileUserId);
 
- document.getElementById("uid").textContent = makeUID(currentUser.uid);
-
- document.getElementById("bio").textContent =
-  saved.bio || "Welcome to my VYRO profile! ✨";
-
- photoData = saved.photo || currentUser.photoURL || "";
-
+ const avatar = document.getElementById("avatar");
  if(photoData){
-  document.getElementById("avatar").src = photoData;
+  avatar.src = photoData;
+ }else{
+  avatar.removeAttribute("src");
  }
 
  const link = document.getElementById("profileLink");
-
- if(saved.link){
-  link.href = saved.link;
-  link.textContent = saved.link;
+ if(isOwnProfile && profile.link){
+  link.href = profile.link;
+  link.textContent = profile.link;
   link.style.display = "block";
  }else{
   link.style.display = "none";
  }
-}
+ }
 async function loadProfileStats(){
  try{
   const result = await apiRequest(
