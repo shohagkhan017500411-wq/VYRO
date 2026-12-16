@@ -633,7 +633,7 @@ window.showHomeTab = async function(tab,button){
    price.className="home-product-price";
    price.textContent="৳"+Number(product.price||0).toLocaleString("en-US");
 
-   card.addEventListener("click",()=>{
+   card.append(img,name,price);
  const params=new URLSearchParams({
   id:product.id||"",
   name:product.name||"",
