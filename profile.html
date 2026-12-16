@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VYRO Profile</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#fff;color:#111}
+button{cursor:pointer;border:0;background:none;color:inherit}
+.page{max-width:600px;margin:auto;min-height:100vh;padding-bottom:75px}
+.header{height:55px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid #eee}
+.header button{font-size:25px}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.profile{text-align:center;padding:24px 15px 15px}
+.avatar{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#eee;border:1px solid #ddd}
+.name{font-size:21px;font-weight:700;margin-top:12px}
+.username{font-size:14px;color:#777;margin-top:5px}
+.uid{font-size:13px;color:#777;margin-top:7px}
+.uid button{font-size:13px;color:#111;margin-left:5px}
+.stats{display:flex;justify-content:center;gap:38px;margin:22px 0}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:12px;color:#777}
+.actions{display:flex;justify-content:center;gap:9px}
+.actions button{background:#f1f1f1;border-radius:5px;padding:11px 25px;font-size:14px;font-weight:600}
+.bio{font-size:14px;margin:18px auto 12px;max-width:300px;line-height:1.5}
+.link{font-size:13px;color:#1675d1;margin-top:8px}
+.tabs{display:flex;border-bottom:1px solid #eee;margin-top:20px}
+.tab{flex:1;padding:14px 5px;text-align:center;font-size:14px;color:#888}
+.tab.active{color:#111;font-weight:bold;border-bottom:2px solid #111}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.video{position:relative;background:#f3f3f3;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:12px}
+.video span{position:absolute;bottom:7px;left:7px;color:white;text-shadow:0 1px 3px #000}
+.empty{padding:55px 15px;text-align:center;color:#999;font-size:14px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:12px 0 max(12px,env(safe-area-inset-bottom));z-index:5}
+.bottom a{text-decoration:none;color:#555;font-size:12px;text-align:center}
+.bottom a.active{color:#111;font-weight:bold}
+.bottom span{display:block;font-size:20px;margin-bottom:4px}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal-box{background:white;border-radius:12px;padding:20px;width:100%;max-width:400px}
+.modal-box h3{margin-bottom:18px}
+.modal-box label{display:block;font-size:13px;margin:12px 0 5px;color:#555}
+.modal-box input,.modal-box textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:7px;font-size:14px}
+.modal-box textarea{height:75px;resize:vertical}
+.modal-buttons{display:flex;gap:10px;margin-top:18px}
+.modal-buttons button{flex:1;padding:12px;border-radius:7px;background:#eee;font-weight:bold}
+.modal-buttons .save{background:#111;color:white}
+</style>
+</head>
+<body>
+<div class="page">
+ <header class="header">
+  <button onclick="location.href='index.html'" aria-label="Back">‹</button>
+  <div class="logo">VYRO</div>
+  <button onclick="shareProfile()" aria-label="More">•••</button>
+ </header>
+
+ <section class="profile">
+  <img id="avatar" class="avatar" src="https://placehold.co/200x200?text=V" alt="Profile photo">
+  <h2 class="name" id="name">VYRO USER</h2>
+  <p class="username" id="username">@user</p>
+  <p class="uid">UID: <b id="uid">0000000</b>
+   <button onclick="copyUID()">▢ Copy</button>
+  </p>
+
+  <div class="stats">
+   <div class="stat"><b>0</b><span>Following</span></div>
+   <div class="stat"><b>0</b><span>Followers</span></div>
+   <div class="stat"><b>0</b><span>Likes</span></div>
+  </div>
+
+  <div class="actions">
+   <button onclick="openEdit()">Edit Profile</button>
+   <button onclick="shareProfile()">Share Profile</button>
+  </div>
+
+  <p class="bio" id="bio">Welcome to my VYRO profile! ✨</p>
+  <a class="link" id="profileLink" href="#" target="_blank" style="display:none"></a>
+ </section>
+
+ <nav class="tabs">
+  <button class="tab active" onclick="showTab('videos',this)">▦ Videos</button>
+  <button class="tab" onclick="showTab('saved',this)">▤ Saved</button>
+  <button class="tab" onclick="showTab('liked',this)">♡ Liked</button>
+ </nav>
+
+ <div id="videoGrid" class="grid"></div>
+ <div id="empty" class="empty">Your videos will appear here.</div>
+</div>
+
+<nav class="bottom">
+ <a href="index.html"><span>⌂</span>Home</a>
+ <a href="index.html"><span>♧</span>Friends</a>
+ <a href="index.html"><span>＋</span>Create</a>
+ <a href="index.html"><span>✉</span>Inbox</a>
+ <a class="active" href="profile.html"><span>●</span>Profile</a>
+</nav>
+
+<div class="modal" id="editModal">
+ <div class="modal-box">
+  <h3>Edit Profile</h3>
+
+  <label>Profile Photo</label>
+  <input type="file" id="photoInput" accept="image/*">
+
+  <label>Name</label>
+  <input id="editName" maxlength="40" placeholder="Your name">
+
+  <label>Username</label>
+  <input id="editUsername" maxlength="24" placeholder="username">
+
+  <label>Bio</label>
+  <textarea id="editBio" maxlength="150" placeholder="Write your bio"></textarea>
+
+  <label>Add Link</label>
+  <input id="editLink" type="url" placeholder="https://example.com">
+
+  <div class="modal-buttons">
+   <button onclick="closeEdit()">Cancel</button>
+   <button class="save" onclick="saveProfile()">Save</button>
+  </div>
+ </div>
+</div>
+
+<script type="module">
+import {initializeApp}
+ from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,updateProfile}
+ from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
+ authDomain: "bd-top-up-7cc7b.firebaseapp.com",
+ projectId: "bd-top-up-7cc7b",
+ storageBucket: "bd-top-up-7cc7b.firebasestorage.app",
+ messagingSenderId: "106650467176",
+ appId: "1:106650467176:web:204865206e7a9e3ad2b4dd",
+ measurementId: "G-H6S8HE3CNV"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+let currentUser = null;
+let photoData = "";
+
+function makeUID(firebaseUID){
+ let hash = 0;
+ for(let i=0;i<firebaseUID.length;i++){
+  hash = (hash * 31 + firebaseUID.charCodeAt(i)) >>> 0;
+ }
+ return String(1000000 + (hash % 9000000));
+}
+
+function profileKey(){
+ return "vyro_profile_" + currentUser.uid;
+}
+
+function loadProfile(){
+ const saved = JSON.parse(localStorage.getItem(profileKey()) || "{}");
+
+ document.getElementById("name").textContent =
+  saved.name || currentUser.displayName || "VYRO USER";
+
+ document.getElementById("username").textContent =
+  "@" + (saved.username || ("vyro_" + currentUser.uid.slice(0,7)));
+
+ document.getElementById("uid").textContent = makeUID(currentUser.uid);
+
+ document.getElementById("bio").textContent =
+  saved.bio || "Welcome to my VYRO profile! ✨";
+
+ photoData = saved.photo || currentUser.photoURL || "";
+ if(photoData) document.getElementById("avatar").src = photoData;
+
+ const link = document.getElementById("profileLink");
+ if(saved.link){
+  link.href = saved.link;
+  link.textContent = saved.link;
+  link.style.display = "block";
+ }else{
+  link.style.display = "none";
+ }
+}
+
+onAuthStateChanged(auth, user=>{
+ if(!user){
+  location.href = "index.html";
+  return;
+ }
+ currentUser = user;
+ loadProfile();
+});
+
+window.copyUID = async function(){
+ const value = document.getElementById("uid").textContent;
+ try{
+  await navigator.clipboard.writeText(value);
+  alert("UID copied!");
+ }catch(e){
+  alert("Copy failed. UID: " + value);
+ }
+};
+
+window.shareProfile = async function(){
+ const shareData = {
+  title: "VYRO Profile",
+  text: "Check out my VYRO profile!",
+  url: location.href
+ };
+ try{
+  if(navigator.share) await navigator.share(shareData);
+  else{
+   await navigator.clipboard.writeText(location.href);
+   alert("Profile link copied!");
+  }
+ }catch(e){}
+};
+
+window.openEdit = function(){
+ const saved = JSON.parse(localStorage.getItem(profileKey()) || "{}");
+ document.getElementById("editName").value =
+  saved.name || currentUser.displayName || "";
+ document.getElementById("editUsername").value =
+  saved.username || ("vyro_" + currentUser.uid.slice(0,7));
+ document.getElementById("editBio").value = saved.bio || "";
+ document.getElementById("editLink").value = saved.link || "";
+ document.getElementById("editModal").style.display = "flex";
+};
+
+window.closeEdit = function(){
+ document.getElementById("editModal").style.display = "none";
+};
+
+window.saveProfile = async function(){
+ const name = document.getElementById("editName").value.trim();
+ const username = document.getElementById("editUsername").value.trim().replace(/^@/,"");
+ const bio = document.getElementById("editBio").value.trim();
+ const link = document.getElementById("editLink").value.trim();
+
+ if(!name || !username){
+  alert("Name and username are required.");
+  return;
+ }
+ if(!/^[a-zA-Z0-9._]+$/.test(username)){
+  alert("Username can contain letters, numbers, dot and underscore only.");
+  return;
+ }
+ if(link && !/^https?:\/\//i.test(link)){
+  alert("Link must start with https:// or http://");
+  return;
+ }
+
+ const file = document.getElementById("photoInput").files[0];
+ let photo = photoData;
+
+ if(file){
+  if(file.size > 2 * 1024 * 1024){
+   alert("Photo must be under 2 MB.");
+   return;
+  }
+  photo = await new Promise((resolve,reject)=>{
+   const reader = new FileReader();
+   reader.onload = ()=>resolve(reader.result);
+   reader.onerror = reject;
+   reader.readAsDataURL(file);
+  });
+ }
+
+ try{
+  await updateProfile(currentUser,{displayName:name});
+  localStorage.setItem(profileKey(),JSON.stringify({
+   name,username,bio,link,photo
+  }));
+  photoData = photo;
+  loadProfile();
+  closeEdit();
+  alert("Profile updated!");
+ }catch(error){
+  alert("Could not update profile: " + error.message);
+ }
+};
+
+window.showTab = function(tab,button){
+ document.querySelectorAll(".tab").forEach(el=>el.classList.remove("active"));
+ button.classList.add("active");
+
+ document.getElementById("videoGrid").innerHTML = "";
+ const messages = {
+  videos:"Your videos will appear here.",
+  saved:"Your saved videos will appear here.",
+  liked:"Your liked videos will appear here."
+ };
+ document.getElementById("empty").textContent = messages[tab];
+ document.getElementById("empty").style.display = "block";
+};
+</script>
+</body>
+  </html>
