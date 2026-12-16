@@ -257,7 +257,19 @@ function loadProfile(){
   link.style.display = "none";
  }
 }
+async function loadProfileStats(){
+ try{
+  const result = await apiRequest(
+   API + "?view=profile_stats&user_id=" + encodeURIComponent(currentUser.uid)
+  );
 
+  document.getElementById("profileLikes").textContent =
+   Number(result.total_likes || 0).toLocaleString("en-US");
+
+ }catch(error){
+  console.error("Profile stats failed:",error);
+ }
+ }
 async function apiRequest(url,options={}){
  const token = await currentUser.getIdToken(true);
 
