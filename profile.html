@@ -281,7 +281,7 @@ async function loadProfile(){
 async function loadProfileStats(){
  try{
   const result = await apiRequest(
-   API + "?view=profile_stats&user_id=" + encodeURIComponent(currentUser.uid)
+   API + "?view=profile_stats&user_id=" + encodeURIComponent(profileUserId
   );
 
   document.getElementById("profileLikes").textContent =
