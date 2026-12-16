@@ -133,22 +133,191 @@ body{
 
 </div>
 
-<script>
-function selectTab(button){
- document.querySelectorAll(".tabs button")
- .forEach(btn=>btn.classList.remove("active"));
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
- button.classList.add("active");
+const app=initializeApp({
+ apiKey:"AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
+ authDomain:"bd-top-up-7cc7b.firebaseapp.com",
+ projectId:"bd-top-up-7cc7b",
+ appId:"1:106650467176:web:204865206e7a9e3ad2b4dd"
+});
+
+const auth=getAuth(app);
+const endpoint="https://gkpcyicpssvjaguwpufh.supabase.co/functions/v1/vyro-upload";
+
+const input=document.getElementById("searchInput");
+const results=document.getElementById("emptyMessage");
+const tabs=[...document.querySelectorAll(".tabs button")];
+
+let videos=[];
+let activeTab="Top";
+let loaded=false;
+
+const style=document.createElement("style");
+style.textContent=`
+.result{margin:12px;padding:13px;background:#191919;border-radius:12px}
+.creator{display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:50%;background:#333;display:grid;place-items:center;color:#ff315d;font-weight:bold}
+.info{flex:1;min-width:0}
+.info small,.meta{display:block;color:#999;font-size:11px;margin-top:6px;overflow-wrap:anywhere}
+.video-result video{width:100%;max-height:280px;background:#000;border-radius:8px}
+.caption{font-size:14px;margin-top:8px;overflow-wrap:anywhere}
+`;
+document.head.appendChild(style);
+
+function message(text){
+ results.className="empty";
+ results.textContent=text;
 }
 
-document.getElementById("searchInput")
-.addEventListener("input",function(){
- const message=document.getElementById("emptyMessage");
+function addCreator(uid,count){
+ const card=document.createElement("div");
+ card.className="result creator";
 
- if(this.value.trim()){
-  message.textContent="No results found yet";
- }else{
-  message.textContent="Search for people and videos on VYRO";
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent="V";
+
+ const info=document.createElement("div");
+ info.className="info";
+ const name=document.createElement("b");
+ name.textContent="VYRO Creator";
+ const id=document.createElement("small");
+ id.textContent="@"+uid+" · "+count+" videos";
+
+ info.append(name,id);
+ card.append(avatar,info);
+
+ card.onclick=()=>{
+  input.value=uid;
+  activeTab="Videos";
+  updateTabs();
+  render();
+ };
+ results.append(card);
+}
+
+function addVideo(video){
+ const card=document.createElement("div");
+ card.className="result video-result";
+
+ const player=document.createElement("video");
+ player.src=video.video_url;
+ player.controls=true;
+ player.playsInline=true;
+ player.preload="metadata";
+
+ const caption=document.createElement("div");
+ caption.className="caption";
+ caption.textContent=video.caption||"VYRO video";
+
+ const meta=document.createElement("div");
+ meta.className="meta";
+ meta.textContent="Creator: "+video.user_id;
+
+ card.append(player,caption,meta);
+ results.append(card);
+}
+
+function updateTabs(){
+ tabs.forEach(button=>{
+  button.classList.toggle("active",button.textContent.trim()===activeTab);
+ });
+}
+
+function render(){
+ const q=input.value.trim().toLowerCase();
+
+ results.replaceChildren();
+ results.className="";
+
+ const creators=new Map();
+
+ videos.forEach(v=>{
+  if(v.user_id && (!q || v.user_id.toLowerCase().includes(q))){
+   creators.set(v.user_id,(creators.get(v.user_id)||0)+1);
+  }
+ });
+
+ const matchingVideos=videos.filter(v=>
+  !q ||
+  (v.caption||"").toLowerCase().includes(q) ||
+  (v.user_id||"").toLowerCase().includes(q)
+ );
+
+ let count=0;
+
+ if(activeTab==="Top" || activeTab==="People"){
+  if(creators.size){
+   const heading=document.createElement("div");
+   heading.className="section-title";
+   heading.textContent="People";
+   results.append(heading);
+
+   creators.forEach((total,uid)=>{
+    addCreator(uid,total);
+    count++;
+   });
+  }
+ }
+
+ if(activeTab==="Top" || activeTab==="Videos"){
+  if(matchingVideos.length){
+   const heading=document.createElement("div");
+   heading.className="section-title";
+   heading.textContent="Videos";
+   results.append(heading);
+
+   matchingVideos.forEach(video=>{
+    addVideo(video);
+    count++;
+   });
+  }
+ }
+
+ if(!count){
+  message(q?"No matching results found.":"No approved videos found yet.");
+ }
+}
+
+window.selectTab=function(button){
+ activeTab=button.textContent.trim();
+ updateTabs();
+ if(loaded)render();
+};
+
+input.addEventListener("input",()=>{
+ if(loaded)render();
+});
+
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  message("Please sign in to search VYRO.");
+  return;
+ }
+
+ if(loaded)return;
+
+ message("Loading videos...");
+
+ try{
+  const token=await user.getIdToken();
+  const response=await fetch(endpoint,{
+   headers:{Authorization:"Bearer "+token}
+  });
+
+  const data=await response.json();
+
+  if(!response.ok)throw new Error(data.error||"Search failed");
+
+  videos=data.videos||[];
+  loaded=true;
+  render();
+
+ }catch(error){
+  message("Could not load videos: "+error.message);
  }
 });
 </script>
