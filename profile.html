@@ -689,8 +689,8 @@ onAuthStateChanged(auth,async user=>{
  }
 
  currentUser = user;
- loadProfile();
-
+ loadProfile(); 
+ await loadProfileStats();
  const params = new URLSearchParams(location.search);
 
  if(params.has("product")){
