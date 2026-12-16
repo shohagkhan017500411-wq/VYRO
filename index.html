@@ -11,10 +11,10 @@
 body{background:#000;color:#fff;font-family:Arial,sans-serif}
 button,input,textarea{font:inherit}
 button{border:0;cursor:pointer}
-.app{max-width:500px;height:100dvh;margin:auto;background:#080808;position:relative;overflow:hidden}
+.app{max-width:500px;height:100dvh;margin:auto;background:#080808;position:relative;overflow:hidden;visibility:hidden}
 .page{position:absolute;inset:0 0 65px;display:none;overflow:auto}
-.page.active{display:block}  
- /* TikTok style vertical feed */
+.page.active{display:block}
+/* TikTok style vertical feed */
 #home{
   overflow-y:auto;
   overflow-x:hidden;
@@ -55,8 +55,8 @@ button{border:0;cursor:pointer}
 .video-tabs .selected{color:white;border-bottom:2px solid white;padding-bottom:6px}
 .video-info{position:absolute;left:14px;right:20px;bottom:25px;text-shadow:0 1px 5px #000;pointer-events:none}
 .video-info h3{font-size:15px;margin-bottom:8px}
-.video-info p{font-size:13px;line-height:1.4;white-space:pre-wrap} 
- .video-actions{
+.video-info p{font-size:13px;line-height:1.4;white-space:pre-wrap}
+.video-actions{
   position:absolute;
   right:12px;
   bottom:105px;
@@ -81,17 +81,13 @@ button{border:0;cursor:pointer}
   font-size:11px;
   font-weight:bold;
 }
-.video-action.liked{
-  color:#ff315d;
-}
- .video-action .action-count{
+.video-action.liked{color:#ff315d}
+.video-action .action-count{
   font-size:11px;
   font-weight:bold;
   line-height:1;
 }
-.video-action.profile-action{
-  gap:5px;
-}
+.video-action.profile-action{gap:5px}
 .video-action .creator-avatar{
   width:46px;
   height:46px;
@@ -108,7 +104,7 @@ button{border:0;cursor:pointer}
   width:100%;
   height:100%;
   object-fit:cover;
-  }
+}
 .video-placeholder{height:100%;display:grid;place-items:center;font-size:50px;font-weight:900;letter-spacing:7px;color:#ffffff30;background:linear-gradient(145deg,#25213d,#101010 55%,#43202c)}
 .empty{text-align:center;color:#888;padding:45px 20px;font-size:14px}
 .camera-preview{min-height:420px;background:linear-gradient(145deg,#242436,#090909 60%,#321b2a);position:relative;display:flex;align-items:center;justify-content:center}
@@ -156,7 +152,6 @@ button{border:0;cursor:pointer}
   margin-bottom: -101px;
   background: transparent;
 }
-
 #home .top-header {
   height: 58px;
   padding: 0 17px;
@@ -165,7 +160,6 @@ button{border:0;cursor:pointer}
   justify-content: space-between;
   background: transparent;
 }
-
 #home .search-btn {
   border: 0;
   background: none;
@@ -174,7 +168,6 @@ button{border:0;cursor:pointer}
   padding: 5px 10px;
   cursor: pointer;
 }
-
 #home .home-tabs {
   height: 43px;
   display: flex;
@@ -184,33 +177,27 @@ button{border:0;cursor:pointer}
   font-size: 14px;
   font-weight: bold;
 }
-
-#home .home-tabs span {
-  color: #ddd;
-}
-
+#home .home-tabs span {color: #ddd}
 #home .home-tabs .selected {
   color: white;
   border-bottom: 2px solid #ff315d;
   padding-bottom: 8px;
 }
-
 #home #feedList {
   position: relative;
   width: 100%;
- }
+}
 </style>
 </head>
 <body>
 <div class="app">
 
-<section class="page active" id="home"> 
+<section class="page active" id="home">
  <div class="home-top">
   <div class="top-header">
     <div class="logo">VYRO</div>
     <button class="search-btn" onclick="location.href='search.html'">⌕</button>
   </div>
-
   <div class="home-tabs">
     <span class="selected">For You</span>
     <span>Following</span>
@@ -336,6 +323,9 @@ function showNote(message){
 }
 
 function showApp(user){
+ // Firebase নিশ্চিত করেছে ব্যবহারকারী লগইন করা
+ document.querySelector(".app").style.visibility="visible";
+
  $("loginScreen").classList.add("hidden");
  $("bottomNav").classList.remove("hidden");
 
@@ -350,10 +340,13 @@ function showApp(user){
   img.alt="Profile";
   $("profilePic").replaceChildren(img);
  }
-goPage("home");
+ goPage("home");
 }
 
 function showLogin(){
+ // Firebase নিশ্চিত করেছে ব্যবহারকারী লগইন করা নেই
+ document.querySelector(".app").style.visibility="visible";
+
  $("loginScreen").classList.remove("hidden");
  $("bottomNav").classList.add("hidden");
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -602,111 +595,111 @@ async function loadFeed(user){
    const caption=document.createElement("p");
    caption.textContent=item.caption||"";
 
-   info.append(creator,caption); 
- const actions=document.createElement("div");
+   info.append(creator,caption);
+   const actions=document.createElement("div");
    actions.className="video-actions";
 
-async function sendInteraction(action,extra={}){
-  const user=auth.currentUser;
-  if(!user)throw new Error("Please sign in first");
-  const token=await user.getIdToken();
-  const response=await fetch(UPLOAD_ENDPOINT,{
-    method:"POST",
-    headers:{
+   async function sendInteraction(action,extra={}){
+    const user=auth.currentUser;
+    if(!user)throw new Error("Please sign in first");
+    const token=await user.getIdToken();
+    const response=await fetch(UPLOAD_ENDPOINT,{
+     method:"POST",
+     headers:{
       Authorization:"Bearer "+token,
       "Content-Type":"application/json"
-    },
-    body:JSON.stringify({video_id:item.id,action,...extra})
-  });
-  const result=await response.json();
-  if(!response.ok)throw new Error(result.error||"Action failed");
-  return result;
-}
+     },
+     body:JSON.stringify({video_id:item.id,action,...extra})
+    });
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Action failed");
+    return result;
+   }
 
-function addAction(icon,label,click,count){
-  const btn=document.createElement("button");
-  btn.className="video-action";
-  btn.innerHTML=`<span>${icon}</span><small class="action-count">${count}</small>`;
-  btn.onclick=click;
-  actions.appendChild(btn);
-  return btn;
-}
+   function addAction(icon,label,click,count){
+    const btn=document.createElement("button");
+    btn.className="video-action";
+    btn.innerHTML=`<span>${icon}</span><small class="action-count">${count}</small>`;
+    btn.onclick=click;
+    actions.appendChild(btn);
+    return btn;
+   }
 
-// Profile
-const profileBtn=addAction("","Profile",()=>goPage("profile"),"");
-profileBtn.classList.add("profile-action");
-const avatar=profileBtn.querySelector("span");
-avatar.className="creator-avatar";
-avatar.textContent="V";
+   // Profile
+   const profileBtn=addAction("","Profile",()=>goPage("profile"),"");
+   profileBtn.classList.add("profile-action");
+   const avatar=profileBtn.querySelector("span");
+   avatar.className="creator-avatar";
+   avatar.textContent="V";
 
-if(auth.currentUser && auth.currentUser.photoURL){
-  const img=document.createElement("img");
-  img.src=auth.currentUser.photoURL;
-  img.alt="Profile";
-  avatar.replaceChildren(img);
-}
+   if(auth.currentUser && auth.currentUser.photoURL){
+    const img=document.createElement("img");
+    img.src=auth.currentUser.photoURL;
+    img.alt="Profile";
+    avatar.replaceChildren(img);
+   }
 
-// Like
-let liked=Boolean(item.liked_by_me);
-let likeCount=Number(item.like_count||0);
-const likeBtn=addAction(liked?"❤️":"🤍","",async()=>{
-  likeBtn.disabled=true;
-  try{
-    await sendInteraction(liked?"unlike":"like");
-    liked=!liked;
-    likeCount=Math.max(0,likeCount+(liked?1:-1));
-    likeBtn.classList.toggle("liked",liked);
-    likeBtn.querySelector("span").textContent=liked?"❤️":"🤍";
-    likeBtn.querySelector(".action-count").textContent=likeCount;
-  }catch(error){alert(error.message);}
-  finally{likeBtn.disabled=false;}
-},likeCount);
-likeBtn.classList.toggle("liked",liked);
+   // Like
+   let liked=Boolean(item.liked_by_me);
+   let likeCount=Number(item.like_count||0);
+   const likeBtn=addAction(liked?"❤️":"🤍","",async()=>{
+    likeBtn.disabled=true;
+    try{
+     await sendInteraction(liked?"unlike":"like");
+     liked=!liked;
+     likeCount=Math.max(0,likeCount+(liked?1:-1));
+     likeBtn.classList.toggle("liked",liked);
+     likeBtn.querySelector("span").textContent=liked?"❤️":"🤍";
+     likeBtn.querySelector(".action-count").textContent=likeCount;
+    }catch(error){alert(error.message);}
+    finally{likeBtn.disabled=false;}
+   },likeCount);
+   likeBtn.classList.toggle("liked",liked);
 
-// Comment
-let commentCount=Number(item.comment_count||0);
-const commentBtn=addAction("💬","",async()=>{
-  const comment=prompt("Write your comment:");
-  if(!comment||!comment.trim())return;
-  commentBtn.disabled=true;
-  try{
-    await sendInteraction("comment",{content:comment.trim()});
-    commentCount++;
-    commentBtn.querySelector(".action-count").textContent=commentCount;
-    alert("Comment posted!");
-  }catch(error){alert(error.message);}
-  finally{commentBtn.disabled=false;}
-},commentCount);
+   // Comment
+   let commentCount=Number(item.comment_count||0);
+   const commentBtn=addAction("💬","",async()=>{
+    const comment=prompt("Write your comment:");
+    if(!comment||!comment.trim())return;
+    commentBtn.disabled=true;
+    try{
+     await sendInteraction("comment",{content:comment.trim()});
+     commentCount++;
+     commentBtn.querySelector(".action-count").textContent=commentCount;
+     alert("Comment posted!");
+    }catch(error){alert(error.message);}
+    finally{commentBtn.disabled=false;}
+   },commentCount);
 
-// Share
-let shareCount=Number(item.share_count||0);
-const shareBtn=addAction("↗","",async()=>{
-  const url=item.video_url||location.href;
-  try{
-    if(navigator.share){
+   // Share
+   let shareCount=Number(item.share_count||0);
+   const shareBtn=addAction("↗","",async()=>{
+    const url=item.video_url||location.href;
+    try{
+     if(navigator.share){
       await navigator.share({
-        title:"VYRO",
-        text:item.caption||"Watch this video",
-        url
+       title:"VYRO",
+       text:item.caption||"Watch this video",
+       url
       });
-    }else if(navigator.clipboard){
+     }else if(navigator.clipboard){
       await navigator.clipboard.writeText(url);
       alert("Video link copied");
-    }else{
+     }else{
       throw new Error("Sharing is not available");
+     }
+     await sendInteraction("share");
+     shareCount++;
+     shareBtn.querySelector(".action-count").textContent=shareCount;
+    }catch(error){
+     if(error.name!=="AbortError")alert(error.message);
     }
-    await sendInteraction("share");
-    shareCount++;
-    shareBtn.querySelector(".action-count").textContent=shareCount;
-  }catch(error){
-    if(error.name!=="AbortError")alert(error.message);
-  }
-},shareCount);
+   },shareCount);
 
-// Music
-addAction("🎵","Music",()=>{
-  video.muted=!video.muted;
-},"");
+   // Music
+   addAction("🎵","Music",()=>{
+    video.muted=!video.muted;
+   },"");
 
    stage.appendChild(actions);
    stage.append(video,info);
