@@ -634,7 +634,17 @@ window.showHomeTab = async function(tab,button){
    price.textContent="৳"+Number(product.price||0).toLocaleString("en-US");
 
    card.addEventListener("click",()=>{
- location.href="product.html?id="+encodeURIComponent(product.id);
+ const params=new URLSearchParams({
+  id:product.id||"",
+  name:product.name||"",
+  price:String(product.price||0),
+  photo:product.photo_url||"",
+  category:product.category||"",
+  description:product.description||"",
+  seller:"@vyro_"+String(product.user_id||"").slice(0,7)
+ });
+
+ location.href="product.html?"+params.toString();
 });
    grid.append(card);
   });
