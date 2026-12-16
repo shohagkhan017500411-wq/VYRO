@@ -13,17 +13,20 @@
  margin:0;
  padding:0;
 }
+
 body{
  background:#080808;
  color:white;
  font-family:Arial,sans-serif;
 }
+
 .app{
  max-width:500px;
  min-height:100vh;
  margin:auto;
  padding-bottom:30px;
 }
+
 .header{
  height:65px;
  display:flex;
@@ -32,21 +35,26 @@ body{
  padding:0 16px;
  border-bottom:1px solid #222;
 }
+
 .back{
  background:none;
+ border:0;
  color:white;
  font-size:28px;
  cursor:pointer;
 }
+
 .logo{
  color:#ff315d;
  font-size:24px;
  font-weight:900;
  letter-spacing:2px;
 }
+
 .search-area{
  padding:20px 15px;
 }
+
 .search-box{
  display:flex;
  align-items:center;
@@ -55,10 +63,12 @@ body{
  padding:0 15px;
  height:48px;
 }
+
 .search-box span{
  font-size:20px;
  color:#aaa;
 }
+
 .search-box input{
  flex:1;
  min-width:0;
@@ -69,38 +79,123 @@ body{
  font-size:15px;
  padding:10px;
 }
+
 .tabs{
  display:flex;
  justify-content:space-around;
  padding:20px 0;
  border-bottom:1px solid #222;
 }
+
 .tabs button{
  background:none;
+ border:0;
  color:#aaa;
  font-weight:bold;
  font-size:14px;
  padding:8px 12px;
+ cursor:pointer;
 }
+
 .tabs button.active{
  color:#ff315d;
  border-bottom:2px solid #ff315d;
 }
+
 .section-title{
  color:#aaa;
  font-size:13px;
  padding:20px 16px 10px;
 }
+
 .empty{
  text-align:center;
  color:#777;
  padding:60px 15px;
  font-size:14px;
 }
+
+/* People cards */
+.result{
+ margin:12px;
+ padding:13px;
+ background:#191919;
+ border-radius:12px;
+}
+
+.creator{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ cursor:pointer;
+}
+
+.avatar{
+ width:42px;
+ height:42px;
+ border-radius:50%;
+ background:#333;
+ display:grid;
+ place-items:center;
+ color:#ff315d;
+ font-weight:bold;
+}
+
+.info{
+ flex:1;
+ min-width:0;
+}
+
+.info small,
+.meta{
+ display:block;
+ color:#999;
+ font-size:11px;
+ margin-top:6px;
+ overflow-wrap:anywhere;
+}
+
+/* Two column video grid */
+.video-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ padding:0 10px;
+}
+
+.video-result{
+ margin:0;
+ padding:0;
+ background:#191919;
+ border-radius:9px;
+ overflow:hidden;
+ min-width:0;
+}
+
+.video-result video{
+ width:100%;
+ aspect-ratio:3/4;
+ object-fit:cover;
+ display:block;
+ background:#000;
+}
+
+.caption{
+ font-size:12px;
+ padding:7px 7px 2px;
+ overflow-wrap:anywhere;
+}
+
+.video-result .meta{
+ padding:0 7px 8px;
+ font-size:10px;
+}
+
 </style>
 </head>
 
 <body>
+
 <div class="app">
 
  <div class="header">
@@ -134,8 +229,16 @@ body{
 </div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+ initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+ getAuth,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
 
 const app=initializeApp({
  apiKey:"AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
@@ -145,34 +248,34 @@ const app=initializeApp({
 });
 
 const auth=getAuth(app);
-const endpoint="https://gkpcyicpssvjaguwpufh.supabase.co/functions/v1/vyro-upload";
+
+const endpoint=
+"https://gkpcyicpssvjaguwpufh.supabase.co/functions/v1/vyro-upload";
 
 const input=document.getElementById("searchInput");
 const results=document.getElementById("emptyMessage");
-const tabs=[...document.querySelectorAll(".tabs button")];
+
+const tabs=[
+ ...document.querySelectorAll(".tabs button")
+];
 
 let videos=[];
 let activeTab="Top";
 let loaded=false;
 
-const style=document.createElement("style");
-style.textContent=`
-.result{margin:12px;padding:13px;background:#191919;border-radius:12px}
-.creator{display:flex;align-items:center;gap:12px}
-.avatar{width:42px;height:42px;border-radius:50%;background:#333;display:grid;place-items:center;color:#ff315d;font-weight:bold}
-.info{flex:1;min-width:0}
-.info small,.meta{display:block;color:#999;font-size:11px;margin-top:6px;overflow-wrap:anywhere}
-.video-result video{width:100%;max-height:280px;background:#000;border-radius:8px}
-.caption{font-size:14px;margin-top:8px;overflow-wrap:anywhere}
-`;
-document.head.appendChild(style);
+
+/* Show messages */
 
 function message(text){
  results.className="empty";
  results.textContent=text;
 }
 
+
+/* Add creator */
+
 function addCreator(uid,count){
+
  const card=document.createElement("div");
  card.className="result creator";
 
@@ -182,8 +285,10 @@ function addCreator(uid,count){
 
  const info=document.createElement("div");
  info.className="info";
+
  const name=document.createElement("b");
  name.textContent="VYRO Creator";
+
  const id=document.createElement("small");
  id.textContent="@"+uid+" · "+count+" videos";
 
@@ -196,10 +301,15 @@ function addCreator(uid,count){
   updateTabs();
   render();
  };
+
  results.append(card);
 }
 
-function addVideo(video){
+
+/* Add video */
+
+function addVideo(video,container=results){
+
  const card=document.createElement("div");
  card.className="result video-result";
 
@@ -218,16 +328,28 @@ function addVideo(video){
  meta.textContent="Creator: "+video.user_id;
 
  card.append(player,caption,meta);
- results.append(card);
+ container.append(card);
 }
+
+
+/* Update tabs */
 
 function updateTabs(){
+
  tabs.forEach(button=>{
-  button.classList.toggle("active",button.textContent.trim()===activeTab);
+  button.classList.toggle(
+   "active",
+   button.textContent.trim()===activeTab
+  );
  });
+
 }
 
+
+/* Search and render */
+
 function render(){
+
  const q=input.value.trim().toLowerCase();
 
  results.replaceChildren();
@@ -236,66 +358,137 @@ function render(){
  const creators=new Map();
 
  videos.forEach(v=>{
-  if(v.user_id && (!q || v.user_id.toLowerCase().includes(q))){
-   creators.set(v.user_id,(creators.get(v.user_id)||0)+1);
+
+  if(
+   v.user_id &&
+   (!q || v.user_id.toLowerCase().includes(q))
+  ){
+
+   creators.set(
+    v.user_id,
+    (creators.get(v.user_id)||0)+1
+   );
+
   }
+
  });
 
+
  const matchingVideos=videos.filter(v=>
+
   !q ||
+
   (v.caption||"").toLowerCase().includes(q) ||
+
   (v.user_id||"").toLowerCase().includes(q)
+
  );
+
 
  let count=0;
 
+
+ /* People results */
+
  if(activeTab==="Top" || activeTab==="People"){
+
   if(creators.size){
+
    const heading=document.createElement("div");
    heading.className="section-title";
    heading.textContent="People";
+
    results.append(heading);
 
    creators.forEach((total,uid)=>{
+
     addCreator(uid,total);
     count++;
+
    });
+
   }
+
  }
 
+
+ /* Video results - two columns */
+
  if(activeTab==="Top" || activeTab==="Videos"){
+
   if(matchingVideos.length){
+
    const heading=document.createElement("div");
    heading.className="section-title";
    heading.textContent="Videos";
+
    results.append(heading);
 
+   const grid=document.createElement("div");
+   grid.className="video-grid";
+
+   results.append(grid);
+
    matchingVideos.forEach(video=>{
-    addVideo(video);
+
+    addVideo(video,grid);
     count++;
+
    });
+
   }
+
  }
+
 
  if(!count){
-  message(q?"No matching results found.":"No approved videos found yet.");
+
+  message(
+   q
+   ? "No matching results found."
+   : "No approved videos found yet."
+  );
+
  }
+
 }
 
+
+/* Tab click */
+
 window.selectTab=function(button){
+
  activeTab=button.textContent.trim();
+
  updateTabs();
- if(loaded)render();
+
+ if(loaded){
+  render();
+ }
+
 };
 
+
+/* Search input */
+
 input.addEventListener("input",()=>{
- if(loaded)render();
+
+ if(loaded){
+  render();
+ }
+
 });
 
+
+/* Load videos from Supabase */
+
 onAuthStateChanged(auth,async user=>{
+
  if(!user){
+
   message("Please sign in to search VYRO.");
   return;
+
  }
 
  if(loaded)return;
@@ -303,23 +496,41 @@ onAuthStateChanged(auth,async user=>{
  message("Loading videos...");
 
  try{
+
   const token=await user.getIdToken();
+
   const response=await fetch(endpoint,{
-   headers:{Authorization:"Bearer "+token}
+
+   headers:{
+    Authorization:"Bearer "+token
+   }
+
   });
 
   const data=await response.json();
 
-  if(!response.ok)throw new Error(data.error||"Search failed");
+  if(!response.ok){
+
+   throw new Error(data.error||"Search failed");
+
+  }
 
   videos=data.videos||[];
+
   loaded=true;
+
   render();
 
  }catch(error){
-  message("Could not load videos: "+error.message);
+
+  message(
+   "Could not load videos: "+error.message
+  );
+
  }
+
 });
+
 </script>
 
 </body>
