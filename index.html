@@ -606,23 +606,35 @@ async function loadFeed(user){
  const actions=document.createElement("div");
    actions.className="video-actions";
 
-   function addAction(icon,label,click,count){
+async function sendInteraction(action,extra={}){
+  const user=auth.currentUser;
+  if(!user)throw new Error("Please sign in first");
+  const token=await user.getIdToken();
+  const response=await fetch(UPLOAD_ENDPOINT,{
+    method:"POST",
+    headers:{
+      Authorization:"Bearer "+token,
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify({video_id:item.id,action,...extra})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Action failed");
+  return result;
+}
+
+function addAction(icon,label,click,count){
   const btn=document.createElement("button");
   btn.className="video-action";
-  btn.innerHTML=`<span>${icon}</span>${
-    count!==undefined
-    ? `<small class="action-count">${count}</small>`
-    : `<small>${label}</small>`
-  }`;
+  btn.innerHTML=`<span>${icon}</span><small class="action-count">${count}</small>`;
   btn.onclick=click;
   actions.appendChild(btn);
   return btn;
 }
 
 // Profile
-const profileBtn=addAction("","Profile",()=>goPage("profile"));
+const profileBtn=addAction("","Profile",()=>goPage("profile"),"");
 profileBtn.classList.add("profile-action");
-
 const avatar=profileBtn.querySelector("span");
 avatar.className="creator-avatar";
 avatar.textContent="V";
@@ -635,40 +647,66 @@ if(auth.currentUser && auth.currentUser.photoURL){
 }
 
 // Like
-let liked=false;
-const likeBtn=addAction("🤍","",()=>{
-  liked=!liked;
-  likeBtn.classList.toggle("liked",liked);
-  likeBtn.querySelector("span").textContent=liked?"❤️":"🤍";
-},"0");
+let liked=Boolean(item.liked_by_me);
+let likeCount=Number(item.like_count||0);
+const likeBtn=addAction(liked?"❤️":"🤍","",async()=>{
+  likeBtn.disabled=true;
+  try{
+    await sendInteraction(liked?"unlike":"like");
+    liked=!liked;
+    likeCount=Math.max(0,likeCount+(liked?1:-1));
+    likeBtn.classList.toggle("liked",liked);
+    likeBtn.querySelector("span").textContent=liked?"❤️":"🤍";
+    likeBtn.querySelector(".action-count").textContent=likeCount;
+  }catch(error){alert(error.message);}
+  finally{likeBtn.disabled=false;}
+},likeCount);
+likeBtn.classList.toggle("liked",liked);
 
 // Comment
-addAction("💬","",()=>{
+let commentCount=Number(item.comment_count||0);
+const commentBtn=addAction("💬","",async()=>{
   const comment=prompt("Write your comment:");
-  if(comment && comment.trim()){
-    alert("Comment: "+comment);
-  }
-},"0");
+  if(!comment||!comment.trim())return;
+  commentBtn.disabled=true;
+  try{
+    await sendInteraction("comment",{content:comment.trim()});
+    commentCount++;
+    commentBtn.querySelector(".action-count").textContent=commentCount;
+    alert("Comment posted!");
+  }catch(error){alert(error.message);}
+  finally{commentBtn.disabled=false;}
+},commentCount);
 
 // Share
-addAction("↗","",()=>{
-  const url=item.video_url || location.href;
-  if(navigator.share){
-    navigator.share({
-      title:"VYRO",
-      text:item.caption||"Watch this video",
-      url:url
-    }).catch(()=>{});
-  }else if(navigator.clipboard){
-    navigator.clipboard.writeText(url)
-      .then(()=>alert("Video link copied"));
+let shareCount=Number(item.share_count||0);
+const shareBtn=addAction("↗","",async()=>{
+  const url=item.video_url||location.href;
+  try{
+    if(navigator.share){
+      await navigator.share({
+        title:"VYRO",
+        text:item.caption||"Watch this video",
+        url
+      });
+    }else if(navigator.clipboard){
+      await navigator.clipboard.writeText(url);
+      alert("Video link copied");
+    }else{
+      throw new Error("Sharing is not available");
+    }
+    await sendInteraction("share");
+    shareCount++;
+    shareBtn.querySelector(".action-count").textContent=shareCount;
+  }catch(error){
+    if(error.name!=="AbortError")alert(error.message);
   }
-},"0");
+},shareCount);
 
 // Music
 addAction("🎵","Music",()=>{
   video.muted=!video.muted;
-});
+},"");
 
    stage.appendChild(actions);
    stage.append(video,info);
