@@ -229,6 +229,11 @@ function savedProfile(){
 
 async function loadProfile(){
  const isOwnProfile = profileUserId === currentUser.uid;
+ document.getElementById("profileMenuBtn").style.display =
+ isOwnProfile ? "block" : "none";
+
+document.getElementById("editProfileBtn").style.display =
+ isOwnProfile ? "inline-block" : "none";
  let profile = {};
 
  if(isOwnProfile){
