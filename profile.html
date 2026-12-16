@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VYRO Profile</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#fff;color:#111}
@@ -25,21 +26,22 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 .actions{display:flex;justify-content:center;gap:9px}
 .actions button{background:#f1f1f1;border-radius:5px;padding:11px 25px;font-size:14px;font-weight:600}
 .bio{font-size:14px;margin:18px auto 12px;max-width:300px;line-height:1.5}
-.link{font-size:13px;color:#1675d1;margin-top:8px}
+.link{font-size:13px;color:#1675d1;margin-top:8px;display:none}
 .tabs{display:flex;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #eee;margin-top:20px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:1;min-width:90px;padding:14px 8px;text-align:center;font-size:13px;color:#888}
 .tab.active{color:#111;font-weight:bold;border-bottom:2px solid #111}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-.video{position:relative;background:#f3f3f3;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:12px}
-.video span{position:absolute;bottom:7px;left:7px;color:white;text-shadow:0 1px 3px #000}
-.empty{padding:55px 15px;text-align:center;color:#999;font-size:14px}
+.tile{position:relative;background:#f3f3f3;aspect-ratio:3/4;overflow:hidden;cursor:pointer}
+.tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block}
+.tile .views,.tile .price{position:absolute;bottom:7px;right:7px;color:white;font-size:12px;text-shadow:0 1px 4px #000;font-weight:bold}
+.empty{padding:55px 15px;text-align:center;color:#999;font-size:14px;grid-column:1/-1}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:12px 0 max(12px,env(safe-area-inset-bottom));z-index:5}
 .bottom a{text-decoration:none;color:#555;font-size:12px;text-align:center}
 .bottom a.active{color:#111;font-weight:bold}
 .bottom span{display:block;font-size:20px;margin-bottom:4px}
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:18px}
-.modal-box{background:white;border-radius:12px;padding:20px;width:100%;max-width:400px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:18px}
+.modal-box{background:white;border-radius:12px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
 .modal-box h3{margin-bottom:18px}
 .modal-box label{display:block;font-size:13px;margin:12px 0 5px;color:#555}
 .modal-box input,.modal-box textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:7px;font-size:14px}
@@ -47,48 +49,66 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 .modal-buttons{display:flex;gap:10px;margin-top:18px}
 .modal-buttons button{flex:1;padding:12px;border-radius:7px;background:#eee;font-weight:bold}
 .modal-buttons .save{background:#111;color:white}
+.product-photo{width:100%;max-height:360px;object-fit:contain;background:#f5f5f5;border-radius:8px}
+.product-name{font-size:21px;font-weight:bold;margin-top:15px}
+.product-price{font-size:20px;font-weight:bold;margin-top:8px}
+.product-description{font-size:14px;color:#555;line-height:1.5;margin-top:12px;white-space:pre-wrap}
+.product-category{font-size:13px;color:#888;margin-top:8px}
+.product-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.product-top button{font-size:25px;padding:3px 8px}
+.menu{display:none;position:fixed;z-index:40;right:15px;top:65px;background:white;box-shadow:0 3px 18px #0003;border-radius:10px;width:190px;overflow:hidden}
+.menu button{display:block;width:100%;text-align:left;padding:15px;font-size:14px;border-bottom:1px solid #eee}
+.menu button:last-child{border:0}
+.video-player{width:100%;max-height:75vh;background:#000}
+.loading{padding:35px;text-align:center;color:#888;grid-column:1/-1}
 </style>
 </head>
+
 <body>
 <div class="page">
- <header class="header">
-  <button onclick="location.href='index.html'" aria-label="Back">‹</button>
-  <div class="logo">VYRO</div>
-  <button onclick="shareProfile()" aria-label="More">•••</button>
- </header>
 
- <section class="profile">
-  <img id="avatar" class="avatar" src="https://placehold.co/200x200?text=V" alt="Profile photo">
-  <h2 class="name" id="name">VYRO USER</h2>
-  <p class="username" id="username">@user</p>
-  <p class="uid">UID: <b id="uid">0000000</b>
-   <button onclick="copyUID()">▢ Copy</button>
-  </p>
+<header class="header">
+ <button onclick="location.href='index.html'" aria-label="Back">‹</button>
+ <div class="logo">VYRO</div>
+ <button onclick="shareProfile()" aria-label="Share">•••</button>
+</header>
 
-  <div class="stats">
-   <div class="stat"><b>0</b><span>Following</span></div>
-   <div class="stat"><b>0</b><span>Followers</span></div>
-   <div class="stat"><b>0</b><span>Likes</span></div>
-  </div>
+<section class="profile">
+ <img id="avatar" class="avatar"
+ src="https://placehold.co/200x200?text=V" alt="Profile photo">
 
-  <div class="actions">
-   <button onclick="openEdit()">Edit Profile</button>
-   <button onclick="shareProfile()">Share Profile</button>
-  </div>
+ <h2 class="name" id="name">VYRO USER</h2>
+ <p class="username" id="username">@user</p>
 
-  <p class="bio" id="bio">Welcome to my VYRO profile! ✨</p>
-  <a class="link" id="profileLink" href="#" target="_blank" style="display:none"></a>
- </section>
+ <p class="uid">
+ UID: <b id="uid">0000000</b>
+ <button onclick="copyUID()">▢ Copy</button>
+ </p>
 
- <nav class="tabs">
-  <button class="tab active" onclick="showTab('videos',this)">▦ Videos</button>
-  <button class="tab" onclick="showTab('saved',this)">▤ Saved</button>
-  <button class="tab" onclick="showTab('liked',this)">♡ Liked</button>
-  <button class="tab" onclick="showTab('product',this)">🛍️ My Product</button>
- </nav>
+ <div class="stats">
+  <div class="stat"><b>0</b><span>Following</span></div>
+  <div class="stat"><b>0</b><span>Followers</span></div>
+  <div class="stat"><b>0</b><span>Likes</span></div>
+ </div>
 
- <div id="videoGrid" class="grid"></div>
- <div id="empty" class="empty">Your videos will appear here.</div>
+ <div class="actions">
+  <button onclick="openEdit()">Edit Profile</button>
+  <button onclick="shareProfile()">Share Profile</button>
+ </div>
+
+ <p class="bio" id="bio">Welcome to my VYRO profile! ✨</p>
+ <a class="link" id="profileLink" href="#" target="_blank"></a>
+</section>
+
+<nav class="tabs">
+ <button class="tab active" onclick="showTab('videos',this)">▦ Videos</button>
+ <button class="tab" onclick="showTab('saved',this)">▤ Saved</button>
+ <button class="tab" onclick="showTab('liked',this)">♡ Liked</button>
+ <button class="tab" onclick="showTab('product',this)">🛍️ My Product</button>
+</nav>
+
+<div id="videoGrid" class="grid"></div>
+<div id="empty" class="empty">Loading...</div>
 </div>
 
 <nav class="bottom">
@@ -99,6 +119,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
  <a class="active" href="profile.html"><span>●</span>Profile</a>
 </nav>
 
+<!-- EDIT PROFILE -->
 <div class="modal" id="editModal">
  <div class="modal-box">
   <h3>Edit Profile</h3>
@@ -125,9 +146,42 @@ button{cursor:pointer;border:0;background:none;color:inherit}
  </div>
 </div>
 
+<!-- PRODUCT DETAILS -->
+<div class="modal" id="productModal">
+ <div class="modal-box">
+  <div class="product-top">
+   <b>Product Details</b>
+   <button onclick="closeProduct()">×</button>
+  </div>
+  <img id="detailPhoto" class="product-photo" src="" alt="Product">
+  <div id="detailName" class="product-name"></div>
+  <div id="detailPrice" class="product-price"></div>
+  <div id="detailCategory" class="product-category"></div>
+  <div id="detailDescription" class="product-description"></div>
+ </div>
+</div>
+
+<!-- VIDEO PLAYER -->
+<div class="modal" id="videoModal">
+ <div class="modal-box">
+  <div class="product-top">
+   <b>VYRO Video</b>
+   <button onclick="closeVideo()">×</button>
+  </div>
+  <video id="videoPlayer" class="video-player" controls playsinline></video>
+ </div>
+</div>
+
+<!-- PRODUCT MENU -->
+<div class="menu" id="productMenu">
+ <button onclick="shareProduct()">Share Product</button>
+ <button onclick="deleteProduct()">Delete Product</button>
+</div>
+
 <script type="module">
 import {initializeApp}
  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
 import {getAuth,onAuthStateChanged,updateProfile}
  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
@@ -144,8 +198,14 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
+const API = "https://gkpcyicpssvjaguwpufh.supabase.co/functions/v1/vyro-upload";
+
 let currentUser = null;
 let photoData = "";
+let products = [];
+let videos = [];
+let selectedProduct = null;
+let activeTab = "videos";
 
 function makeUID(firebaseUID){
  let hash = 0;
@@ -159,8 +219,16 @@ function profileKey(){
  return "vyro_profile_" + currentUser.uid;
 }
 
+function savedProfile(){
+ try{
+  return JSON.parse(localStorage.getItem(profileKey()) || "{}");
+ }catch(e){
+  return {};
+ }
+}
+
 function loadProfile(){
- const saved = JSON.parse(localStorage.getItem(profileKey()) || "{}");
+ const saved = savedProfile();
 
  document.getElementById("name").textContent =
   saved.name || currentUser.displayName || "VYRO USER";
@@ -174,9 +242,13 @@ function loadProfile(){
   saved.bio || "Welcome to my VYRO profile! ✨";
 
  photoData = saved.photo || currentUser.photoURL || "";
- if(photoData) document.getElementById("avatar").src = photoData;
+
+ if(photoData){
+  document.getElementById("avatar").src = photoData;
+ }
 
  const link = document.getElementById("profileLink");
+
  if(saved.link){
   link.href = saved.link;
   link.textContent = saved.link;
@@ -186,34 +258,276 @@ function loadProfile(){
  }
 }
 
-onAuthStateChanged(auth, user=>{
- if(!user){
-  location.href = "index.html";
+async function apiRequest(url,options={}){
+ const token = await currentUser.getIdToken(true);
+
+ const headers = {
+  ...(options.headers || {}),
+  Authorization:"Bearer " + token
+ };
+
+ const response = await fetch(url,{
+  ...options,
+  headers
+ });
+
+ let result = {};
+ try{
+  result = await response.json();
+ }catch(e){}
+
+ if(!response.ok){
+  throw new Error(result.error || "Request failed");
+ }
+
+ return result;
+}
+
+function showLoading(message){
+ const grid = document.getElementById("videoGrid");
+ grid.innerHTML = "";
+
+ const empty = document.getElementById("empty");
+ empty.style.display = "block";
+ empty.textContent = message;
+}
+
+async function loadVideos(){
+ showLoading("Loading videos...");
+
+ try{
+  const result = await apiRequest(API + "?view=videos");
+
+  videos = (result.videos || []).filter(video =>
+   video.user_id === currentUser.uid
+  );
+
+  renderVideos();
+ }catch(error){
+  showLoading("Could not load videos. " + error.message);
+ }
+}
+
+function renderVideos(){
+ const grid = document.getElementById("videoGrid");
+ const empty = document.getElementById("empty");
+
+ grid.innerHTML = "";
+
+ if(!videos.length){
+  empty.textContent = "Your videos will appear here.";
+  empty.style.display = "block";
   return;
  }
- currentUser = user;
- loadProfile();
-});
+
+ empty.style.display = "none";
+
+ videos.forEach(video=>{
+  const tile = document.createElement("div");
+  tile.className = "tile";
+
+  const player = document.createElement("video");
+  player.src = video.video_url;
+  player.muted = true;
+  player.playsInline = true;
+  player.preload = "metadata";
+
+  const views = document.createElement("span");
+  views.className = "views";
+  views.textContent = "▶ 0";
+
+  tile.appendChild(player);
+  tile.appendChild(views);
+
+  tile.onclick = ()=>openVideo(video.video_url);
+
+  grid.appendChild(tile);
+ });
+}
+
+async function loadProducts(){
+ showLoading("Loading products...");
+
+ try{
+  const result = await apiRequest(API + "?view=products");
+  products = result.products || [];
+  renderProducts();
+ }catch(error){
+  showLoading("Could not load products. " + error.message);
+ }
+}
+
+function renderProducts(){
+ const grid = document.getElementById("videoGrid");
+ const empty = document.getElementById("empty");
+
+ grid.innerHTML = "";
+
+ if(!products.length){
+  empty.textContent = "Your products will appear here.";
+  empty.style.display = "block";
+  return;
+ }
+
+ empty.style.display = "none";
+
+ products.forEach(product=>{
+  const tile = document.createElement("div");
+  tile.className = "tile";
+
+  const img = document.createElement("img");
+  img.src = product.photo_url;
+  img.alt = product.name;
+  img.loading = "lazy";
+
+  const price = document.createElement("span");
+  price.className = "price";
+  price.textContent = "৳" + Number(product.price).toLocaleString("en-US");
+
+  tile.appendChild(img);
+  tile.appendChild(price);
+
+  tile.onclick = ()=>openProduct(product);
+
+  grid.appendChild(tile);
+ });
+}
+
+window.showTab = async function(tab,button){
+ activeTab = tab;
+
+ document.querySelectorAll(".tab").forEach(el=>{
+  el.classList.remove("active");
+ });
+
+ button.classList.add("active");
+
+ if(tab === "videos"){
+  await loadVideos();
+ }else if(tab === "product"){
+  await loadProducts();
+ }else if(tab === "saved"){
+  showLoading("Your saved videos will appear here.");
+ }else if(tab === "liked"){
+  showLoading("Your liked videos will appear here.");
+ }
+};
+
+function openProduct(product){
+ selectedProduct = product;
+
+ document.getElementById("detailPhoto").src = product.photo_url;
+ document.getElementById("detailName").textContent = product.name;
+ document.getElementById("detailPrice").textContent =
+  "৳" + Number(product.price).toLocaleString("en-US");
+
+ document.getElementById("detailCategory").textContent =
+  product.category || "";
+
+ document.getElementById("detailDescription").textContent =
+  product.description || "";
+
+ document.getElementById("productModal").style.display = "flex";
+
+ document.getElementById("productMenu").style.display = "none";
+}
+
+window.closeProduct = function(){
+ document.getElementById("productModal").style.display = "none";
+};
+
+window.openVideo = function(url){
+ const player = document.getElementById("videoPlayer");
+ player.src = url;
+ document.getElementById("videoModal").style.display = "flex";
+ player.play().catch(()=>{});
+};
+
+window.closeVideo = function(){
+ const player = document.getElementById("videoPlayer");
+ player.pause();
+ player.src = "";
+ document.getElementById("videoModal").style.display = "none";
+};
+
+window.shareProduct = async function(){
+ if(!selectedProduct) return;
+
+ const url = new URL(location.href);
+ url.search = "";
+ url.searchParams.set("product",selectedProduct.id);
+
+ const shareData = {
+  title:selectedProduct.name,
+  text:selectedProduct.name + " - ৳" + selectedProduct.price,
+  url:url.href
+ };
+
+ try{
+  if(navigator.share){
+   await navigator.share(shareData);
+  }else{
+   await navigator.clipboard.writeText(url.href);
+   alert("Product link copied!");
+  }
+ }catch(error){}
+ document.getElementById("productMenu").style.display = "none";
+};
+
+window.deleteProduct = async function(){
+ if(!selectedProduct) return;
+
+ const confirmed = confirm(
+  "Are you sure you want to delete this product?"
+ );
+
+ if(!confirmed) return;
+
+ try{
+  await apiRequest(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    action:"delete_product",
+    product_id:selectedProduct.id
+   })
+  });
+
+  alert("Product deleted successfully!");
+
+  closeProduct();
+  selectedProduct = null;
+  await loadProducts();
+
+ }catch(error){
+  alert("Delete failed: " + error.message);
+ }
+
+ document.getElementById("productMenu").style.display = "none";
+};
 
 window.copyUID = async function(){
  const value = document.getElementById("uid").textContent;
+
  try{
   await navigator.clipboard.writeText(value);
   alert("UID copied!");
  }catch(e){
-  alert("Copy failed. UID: " + value);
+  alert("UID: " + value);
  }
 };
 
 window.shareProfile = async function(){
  const shareData = {
-  title: "VYRO Profile",
-  text: "Check out my VYRO profile!",
-  url: location.href
+  title:"VYRO Profile",
+  text:"Check out my VYRO profile!",
+  url:location.href
  };
+
  try{
-  if(navigator.share) await navigator.share(shareData);
-  else{
+  if(navigator.share){
+   await navigator.share(shareData);
+  }else{
    await navigator.clipboard.writeText(location.href);
    alert("Profile link copied!");
   }
@@ -221,13 +535,18 @@ window.shareProfile = async function(){
 };
 
 window.openEdit = function(){
- const saved = JSON.parse(localStorage.getItem(profileKey()) || "{}");
+ const saved = savedProfile();
+
  document.getElementById("editName").value =
   saved.name || currentUser.displayName || "";
+
  document.getElementById("editUsername").value =
   saved.username || ("vyro_" + currentUser.uid.slice(0,7));
+
  document.getElementById("editBio").value = saved.bio || "";
  document.getElementById("editLink").value = saved.link || "";
+
+ document.getElementById("photoInput").value = "";
  document.getElementById("editModal").style.display = "flex";
 };
 
@@ -237,7 +556,10 @@ window.closeEdit = function(){
 
 window.saveProfile = async function(){
  const name = document.getElementById("editName").value.trim();
- const username = document.getElementById("editUsername").value.trim().replace(/^@/,"");
+
+ const username = document.getElementById("editUsername")
+  .value.trim().replace(/^@/,"");
+
  const bio = document.getElementById("editBio").value.trim();
  const link = document.getElementById("editLink").value.trim();
 
@@ -245,10 +567,12 @@ window.saveProfile = async function(){
   alert("Name and username are required.");
   return;
  }
+
  if(!/^[a-zA-Z0-9._]+$/.test(username)){
   alert("Username can contain letters, numbers, dot and underscore only.");
   return;
  }
+
  if(link && !/^https?:\/\//i.test(link)){
   alert("Link must start with https:// or http://");
   return;
@@ -262,6 +586,7 @@ window.saveProfile = async function(){
    alert("Photo must be under 2 MB.");
    return;
   }
+
   photo = await new Promise((resolve,reject)=>{
    const reader = new FileReader();
    reader.onload = ()=>resolve(reader.result);
@@ -272,33 +597,79 @@ window.saveProfile = async function(){
 
  try{
   await updateProfile(currentUser,{displayName:name});
+
   localStorage.setItem(profileKey(),JSON.stringify({
    name,username,bio,link,photo
   }));
+
   photoData = photo;
   loadProfile();
   closeEdit();
+
+  alert("Profile updated!");
+
  }catch(error){
   alert("Could not update profile: " + error.message);
  }
 };
 
-window.showTab = function(tab,button){
- document.querySelectorAll(".tab").forEach(el=>el.classList.remove("active"));
- button.classList.add("active");
+/* SHARE PRODUCT DEEP LINK */
+async function openSharedProduct(){
+ const params = new URLSearchParams(location.search);
+ const productId = params.get("product");
 
- document.getElementById("videoGrid").innerHTML = "";
+ if(!productId) return;
 
- const messages = {
-  videos:"Your videos will appear here.",
-  saved:"Your saved videos will appear here.",
-  liked:"Your liked videos will appear here.",
-  product:"Your products will appear here."
- };
+ try{
+  const result = await apiRequest(
+   API + "?view=products&product_id=" + encodeURIComponent(productId)
+  );
 
- document.getElementById("empty").textContent = messages[tab];
- document.getElementById("empty").style.display = "block";
-};
+  if(result.product){
+   openProduct(result.product);
+  }
+ }catch(error){
+  alert("Product could not be loaded: " + error.message);
+ }
+}
+
+/* CLOSE MENU WHEN CLICKING OUTSIDE */
+document.addEventListener("click",function(event){
+ const menu = document.getElementById("productMenu");
+
+ if(!event.target.closest("#productMenu") &&
+    !event.target.closest("#productModal")){
+  menu.style.display = "none";
+ }
+});
+
+document.querySelector(".product-top button");
+
+document.getElementById("productModal").addEventListener("click",function(e){
+ if(e.target === this) closeProduct();
+});
+
+document.getElementById("videoModal").addEventListener("click",function(e){
+ if(e.target === this) closeVideo();
+});
+
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  location.href = "index.html";
+  return;
+ }
+
+ currentUser = user;
+ loadProfile();
+
+ const params = new URLSearchParams(location.search);
+
+ if(params.has("product")){
+  await openSharedProduct();
+ }else{
+  await loadVideos();
+ }
+});
 </script>
 </body>
 </html>
