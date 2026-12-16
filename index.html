@@ -338,7 +338,6 @@ function showLogin(){
 async function startApp(){
  try{
   await setPersistence(auth,browserLocalPersistence);
-  await getRedirectResult(auth);
  }catch(error){
   showNote("Login error: "+error.message);
  }
