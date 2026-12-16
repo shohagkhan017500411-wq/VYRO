@@ -633,8 +633,9 @@ window.showHomeTab = async function(tab,button){
    price.className="home-product-price";
    price.textContent="৳"+Number(product.price||0).toLocaleString("en-US");
 
-   card.append(img,name,price);
-   card.addEventListener("click",()=>openHomeProduct(product));
+   card.addEventListener("click",()=>{
+ location.href="product.html?id="+encodeURIComponent(product.id);
+});
    grid.append(card);
   });
  }catch(error){
