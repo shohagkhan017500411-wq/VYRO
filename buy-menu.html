@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buy Packages - VYRO</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#0d1018;
+  color:#fff;
+}
+header{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding:20px 16px;
+  border-bottom:1px solid #252b38;
+}
+.back{
+  color:white;
+  text-decoration:none;
+  font-size:25px;
+}
+header h2{margin:0;font-size:21px}
+.container{padding:18px 14px;max-width:750px;margin:auto}
+.section{margin-bottom:28px}
+.section h3{
+  font-size:19px;
+  margin:0 0 14px;
+}
+.packages{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.card{
+  background:#191f2c;
+  border:1px solid #30394b;
+  border-radius:15px;
+  padding:16px 12px;
+  text-align:center;
+}
+.package-icon{font-size:30px;margin-bottom:9px}
+.card h4{font-size:16px;margin:5px 0 10px}
+.price{
+  font-size:23px;
+  font-weight:bold;
+  color:#69e6b1;
+  margin:12px 0;
+}
+.duration{color:#aeb8ca;font-size:13px}
+.buy{
+  width:100%;
+  border:0;
+  border-radius:9px;
+  padding:11px 5px;
+  margin-top:13px;
+  background:#6b63ff;
+  color:white;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.buy:active{transform:scale(.97)}
+@media(min-width:600px){
+  .packages{grid-template-columns:repeat(2,1fr)}
+  .container{padding-top:25px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="back" href="profile.html">‹</a>
+  <h2>Buy Packages</h2>
+</header>
+
+<div class="container">
+
+  <section class="section">
+    <h3>👑 Premium Package</h3>
+    <div class="packages">
+
+      <div class="card">
+        <div class="package-icon">👑</div>
+        <h4>1 Week Premium</h4>
+        <div class="duration">7 Days</div>
+        <div class="price">৳500</div>
+        <button class="buy" onclick="buyPackage('Premium','1 Week Premium',500,7)">
+          Buy Now
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="package-icon">👑</div>
+        <h4>2 Weeks Premium</h4>
+        <div class="duration">14 Days</div>
+        <div class="price">৳1000</div>
+        <button class="buy" onclick="buyPackage('Premium','2 Weeks Premium',1000,14)">
+          Buy Now
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section">
+    <h3>❤️ Likes Package</h3>
+    <div class="packages">
+
+      <div class="card">
+        <div class="package-icon">❤️</div>
+        <h4>2,000 Likes</h4>
+        <div class="duration">Likes Package</div>
+        <div class="price">৳400</div>
+        <button class="buy" onclick="buyPackage('Likes','2,000 Likes',400,0)">
+          Buy Now
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="package-icon">❤️</div>
+        <h4>4,000 Likes</h4>
+        <div class="duration">Likes Package</div>
+        <div class="price">৳800</div>
+        <button class="buy" onclick="buyPackage('Likes','4,000 Likes',800,0)">
+          Buy Now
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section">
+    <h3>▶️ Views Package</h3>
+    <div class="packages">
+
+      <div class="card">
+        <div class="package-icon">▶️</div>
+        <h4>10,000 Views</h4>
+        <div class="duration">Views Package</div>
+        <div class="price">৳200</div>
+        <button class="buy" onclick="buyPackage('Views','10,000 Views',200,0)">
+          Buy Now
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="package-icon">▶️</div>
+        <h4>20,000 Views</h4>
+        <div class="duration">Views Package</div>
+        <div class="price">৳400</div>
+        <button class="buy" onclick="buyPackage('Views','20,000 Views',400,0)">
+          Buy Now
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<script>
+function buyPackage(type,name,price,days){
+  const params = new URLSearchParams({
+    type:type,
+    package:name,
+    price:price,
+    days:days
+  });
+
+  location.href = "order.html?" + params.toString();
+}
+</script>
+
+</body>
+</html>
