@@ -796,12 +796,23 @@ async function loadFeed(user){
    avatar.className="creator-avatar";
    avatar.textContent="V";
 
-   if(auth.currentUser && auth.currentUser.photoURL){
-    const img=document.createElement("img");
-    img.src=auth.currentUser.photoURL;
-    img.alt="Profile";
-    avatar.replaceChildren(img);
-   }
+   let savedPhoto = "";
+
+    try {
+     const saved = JSON.parse(
+      localStorage.getItem("vyro_profile_" + auth.currentUser.uid) || "{}"
+     );
+     savedPhoto = saved.photo || "";
+    }catch(e){}
+
+    const profilePhoto = savedPhoto || auth.currentUser.photoURL;
+
+    if(profilePhoto){
+     const img = document.createElement("img");
+     img.src = profilePhoto;
+     img.alt = "Profile";
+     avatar.replaceChildren(img);
+  }
 
    // Like
    let liked=Boolean(item.liked_by_me);
