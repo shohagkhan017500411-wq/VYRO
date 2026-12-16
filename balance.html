@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VYRO - Balance</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f5f5;color:#111}
+.header{height:60px;background:white;display:flex;align-items:center;
+gap:18px;padding:0 18px;border-bottom:1px solid #eee}
+.header button{border:0;background:none;font-size:30px;cursor:pointer}
+.header h2{font-size:20px}
+.container{max-width:500px;margin:20px auto;padding:15px}
+.balance-card{background:#fff;border-radius:18px;padding:28px 20px;
+text-align:center;box-shadow:0 2px 10px #0000000a}
+.wallet{font-size:42px;margin-bottom:10px}
+.small{color:#777;font-size:14px}
+.amount{font-size:34px;font-weight:bold;margin:12px 0;color:#159b58}
+button{cursor:pointer}
+.main-btn{width:100%;padding:15px;border:0;border-radius:12px;
+background:#159b58;color:white;font-size:16px;font-weight:bold;margin-top:20px}
+.section{background:white;padding:20px;border-radius:15px;margin-top:15px}
+h3{margin-bottom:16px}
+.amount-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.amount-btn{padding:13px 5px;border:1px solid #ddd;background:white;
+border-radius:10px;font-weight:bold}
+.amount-btn.active{border:2px solid #159b58;color:#159b58;background:#effaf3}
+input{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;
+font-size:16px;margin-top:8px;outline:none}
+.payment{display:flex;align-items:center;gap:13px;padding:16px;
+border:1px solid #ddd;border-radius:12px;margin:12px 0;background:white;
+font-weight:bold;font-size:16px}
+.payment:active{background:#effaf3}
+.payment-icon{width:42px;height:42px;border-radius:10px;
+display:flex;align-items:center;justify-content:center;font-weight:bold;
+font-size:14px;color:white}
+.bk{background:#e2136e}.ng{background:#f58220}.ro{background:#7b3fa1}
+.arrow{margin-left:auto;color:#999;font-size:22px}
+.copy{border:0;background:#159b58;color:white;padding:9px 13px;
+border-radius:8px}
+.number{display:flex;align-items:center;justify-content:space-between;
+gap:8px;background:#f5f5f5;padding:12px;border-radius:10px;margin-top:10px}
+.hidden{display:none}
+.back{border:0;background:none;font-size:15px;color:#159b58;margin-bottom:18px}
+.note{font-size:13px;color:#777;line-height:1.5;margin-top:12px}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+<button onclick="history.back()">‹</button>
+<h2>Balance</h2>
+</header>
+
+<main class="container">
+
+<!-- BALANCE PAGE -->
+<div id="balancePage">
+ <div class="balance-card">
+  <div class="wallet">👛</div>
+  <div class="small">Your Balance</div>
+  <div class="amount">৳ 0.00</div>
+ </div>
+
+ <button class="main-btn" onclick="showPage('amountPage')">
+  ＋ Add Money
+ </button>
+</div>
+
+<!-- AMOUNT PAGE -->
+<div id="amountPage" class="hidden">
+ <button class="back" onclick="showPage('balancePage')">‹ Back</button>
+ <div class="section">
+  <h3>Add Money</h3>
+  <p class="small">Enter Amount (BDT)</p>
+  <input id="amountInput" type="number" min="1" placeholder="Enter amount">
+
+  <h3 style="margin-top:22px">Select Amount</h3>
+  <div class="amount-grid">
+   <button class="amount-btn" onclick="setAmount(100,this)">৳100</button>
+   <button class="amount-btn" onclick="setAmount(200,this)">৳200</button>
+   <button class="amount-btn" onclick="setAmount(500,this)">৳500</button>
+   <button class="amount-btn" onclick="setAmount(1000,this)">৳1,000</button>
+   <button class="amount-btn" onclick="setAmount(2000,this)">৳2,000</button>
+   <button class="amount-btn" onclick="setAmount(5000,this)">৳5,000</button>
+  </div>
+  <button class="main-btn" onclick="continuePayment()">Continue</button>
+ </div>
+</div>
+
+<!-- PAYMENT METHOD PAGE -->
+<div id="methodPage" class="hidden">
+ <button class="back" onclick="showPage('amountPage')">‹ Back</button>
+ <div class="section">
+  <h3>Payment Method</h3>
+  <p class="small">Selected Amount</p>
+  <div class="amount" id="selectedAmount">৳ 0.00</div>
+
+  <h3 style="margin-top:20px">Choose Payment Method</h3>
+
+  <div class="payment" onclick="chooseMethod('bKash')">
+   <div class="payment-icon bk">bK</div>
+   bKash <span class="arrow">›</span>
+  </div>
+
+  <div class="payment" onclick="chooseMethod('Nagad')">
+   <div class="payment-icon ng">N</div>
+   Nagad <span class="arrow">›</span>
+  </div>
+
+  <div class="payment" onclick="chooseMethod('Rocket')">
+   <div class="payment-icon ro">R</div>
+   Rocket <span class="arrow">›</span>
+  </div>
+ </div>
+</div>
+
+<!-- PAYMENT INSTRUCTIONS PAGE -->
+<div id="paymentPage" class="hidden">
+ <button class="back" onclick="showPage('methodPage')">‹ Back</button>
+ <div class="section">
+  <h3 id="paymentTitle">Payment</h3>
+  <p class="small">Selected Amount</p>
+  <div class="amount" id="paymentAmount">৳ 0.00</div>
+
+  <p class="small">Send Money to this number:</p>
+  <div class="number">
+   <strong id="paymentNumber">01793798125</strong>
+   <button class="copy" onclick="copyNumber()">Copy</button>
+  </div>
+
+  <p style="margin-top:22px;font-weight:bold">Transaction ID (TrxID)</p>
+  <input id="trxInput" type="text" placeholder="Enter your TrxID">
+
+  <button class="main-btn" onclick="confirmPayment()">
+   Confirm Payment
+  </button>
+
+  <p class="note">
+   Send the selected amount using the chosen payment method.
+   Enter the correct Transaction ID before confirming.
+  </p>
+ </div>
+</div>
+
+</main>
+
+<script>
+let selectedAmount = 0;
+let selectedMethod = "";
+
+function showPage(pageId){
+ document.querySelectorAll(".container > div").forEach(page=>{
+  page.classList.add("hidden");
+ });
+ document.getElementById(pageId).classList.remove("hidden");
+}
+
+function setAmount(amount,button){
+ selectedAmount = amount;
+ document.getElementById("amountInput").value = amount;
+
+ document.querySelectorAll(".amount-btn").forEach(btn=>{
+  btn.classList.remove("active");
+ });
+ button.classList.add("active");
+}
+
+function continuePayment(){
+ const amount = Number(document.getElementById("amountInput").value);
+
+ if(!amount || amount < 1){
+  alert("Please enter a valid amount.");
+  return;
+ }
+
+ selectedAmount = amount;
+ document.getElementById("selectedAmount").innerText =
+  "৳ " + amount.toFixed(2);
+
+ showPage("methodPage");
+}
+
+function chooseMethod(method){
+ selectedMethod = method;
+
+ document.getElementById("paymentTitle").innerText =
+  method + " Payment";
+
+ document.getElementById("paymentAmount").innerText =
+  "৳ " + selectedAmount.toFixed(2);
+
+ document.getElementById("paymentNumber").innerText =
+  "01793798125";
+
+ document.getElementById("trxInput").value = "";
+
+ showPage("paymentPage");
+}
+
+function copyNumber(){
+ navigator.clipboard.writeText("01793798125")
+ .then(()=>alert("Number copied!"))
+ .catch(()=>alert("Copy failed. Number: 01793798125"));
+}
+
+function confirmPayment(){
+ const trx = document.getElementById("trxInput").value.trim();
+
+ if(!trx){
+  alert("Please enter your Transaction ID.");
+  return;
+ }
+
+ alert("Payment request is not connected to the VYRO admin system yet. No money has been added.");
+}
+</script>
+
+</body>
+</html>
