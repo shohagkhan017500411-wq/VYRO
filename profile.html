@@ -332,7 +332,7 @@ async function loadVideos(){
   const result = await apiRequest(API + "?view=videos");
 
   videos = (result.videos || []).filter(video =>
-   video.user_id === currentUser.uid
+   video.user_id === profileUserId
   );
 
   renderVideos();
