@@ -789,7 +789,7 @@ async function loadFeed(user){
    }
 
    // Profile
-   const profileBtn=addAction("","Profile",()=>goPage("profile"),"");
+   const profileBtn=addAction("","Profile",()=>location.href="profile.html?user_id="+encodeURIComponent(item.user_id),"");
    profileBtn.classList.add("profile-action");
    const avatar=profileBtn.querySelector("span");
    avatar.className="creator-avatar";
