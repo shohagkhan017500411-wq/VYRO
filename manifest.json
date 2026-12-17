@@ -1,0 +1,19 @@
+{
+  "name": "VYRO",
+  "short_name": "VYRO",
+  "description": "VYRO Social Video and Creator Platform",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "icons": [
+    {
+      "src": "./file_00000000b4788211b03f343bc40a3de9.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
