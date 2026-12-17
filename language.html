@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language - VYRO</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#f5f6fa;
+  color:#171923;
+}
+header{
+  height:65px;
+  background:white;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:0 18px;
+  border-bottom:1px solid #eee;
+}
+.back{
+  color:#111;
+  text-decoration:none;
+  font-size:29px;
+}
+header h2{font-size:21px}
+.container{
+  max-width:600px;
+  margin:22px auto;
+  padding:15px;
+}
+.heading{
+  font-size:22px;
+  font-weight:bold;
+  margin-bottom:8px;
+}
+.subtitle{
+  color:#777;
+  font-size:14px;
+  margin-bottom:22px;
+}
+.language{
+  display:flex;
+  align-items:center;
+  background:white;
+  border:1px solid #e8e8ee;
+  border-radius:14px;
+  padding:17px;
+  margin-bottom:13px;
+  cursor:pointer;
+  width:100%;
+  text-align:left;
+  color:#171923;
+}
+.language.selected{
+  border:2px solid #6b63ff;
+  background:#f8f7ff;
+}
+.flag{
+  font-size:30px;
+  margin-right:15px;
+}
+.info{flex:1}
+.name{
+  font-size:16px;
+  font-weight:bold;
+}
+.native{
+  color:#888;
+  font-size:13px;
+  margin-top:5px;
+}
+.check{
+  width:23px;
+  height:23px;
+  border:2px solid #ccc;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-size:14px;
+}
+.selected .check{
+  background:#6b63ff;
+  border-color:#6b63ff;
+}
+.status{
+  text-align:center;
+  color:#278b61;
+  font-size:14px;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="back" href="menu.html">‹</a>
+  <h2>Language</h2>
+</header>
+
+<main class="container">
+
+  <div class="heading">Choose Language</div>
+  <p class="subtitle">Select your preferred language</p>
+
+  <button class="language" data-lang="en" onclick="selectLanguage('en')">
+    <span class="flag">🇬🇧</span>
+    <span class="info">
+      <div class="name">English</div>
+      <div class="native">English</div>
+    </span>
+    <span class="check">✓</span>
+  </button>
+
+  <button class="language" data-lang="bn" onclick="selectLanguage('bn')">
+    <span class="flag">🇧🇩</span>
+    <span class="info">
+      <div class="name">বাংলা</div>
+      <div class="native">Bangla</div>
+    </span>
+    <span class="check">✓</span>
+  </button>
+
+  <button class="language" data-lang="ar" onclick="selectLanguage('ar')">
+    <span class="flag">🇸🇦</span>
+    <span class="info">
+      <div class="name">العربية</div>
+      <div class="native">Arabic</div>
+    </span>
+    <span class="check">✓</span>
+  </button>
+
+  <button class="language" data-lang="hi" onclick="selectLanguage('hi')">
+    <span class="flag">🇮🇳</span>
+    <span class="info">
+      <div class="name">हिन्दी</div>
+      <div class="native">Hindi</div>
+    </span>
+    <span class="check">✓</span>
+  </button>
+
+  <div class="status" id="status"></div>
+
+</main>
+
+<script>
+function selectLanguage(lang){
+  const supported = ["en","bn","ar","hi"];
+
+  if(!supported.includes(lang)) return;
+
+  localStorage.setItem("vyro_language",lang);
+
+  document.querySelectorAll(".language").forEach(button=>{
+    button.classList.toggle(
+      "selected",
+      button.dataset.lang === lang
+    );
+  });
+
+  const messages = {
+    en:"English selected",
+    bn:"বাংলা নির্বাচন করা হয়েছে",
+    ar:"تم اختيار اللغة العربية",
+    hi:"हिन्दी चुनी गई"
+  };
+
+  document.getElementById("status").textContent =
+    messages[lang];
+}
+
+const savedLanguage =
+  localStorage.getItem("vyro_language") || "en";
+
+selectLanguage(savedLanguage);
+</script>
+
+</body>
+</html>
