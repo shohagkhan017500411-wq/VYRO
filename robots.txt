@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shohagkhan017500411-wq.github.io/VYRO/sitemap.xml
