@@ -794,7 +794,37 @@ async function loadFeed(user){
    const caption=document.createElement("p");
    caption.textContent=item.caption||"";
 
-   info.append(creator,caption);
+   const followBtn = document.createElement("button");
+let isFollowing = Boolean(item.followed_by_me);
+
+function updateFollowButton() {
+  followBtn.className = "creator-follow-btn" +
+    (isFollowing ? " following" : "");
+  followBtn.textContent = isFollowing ? "Following" : "+ Follow";
+}
+
+updateFollowButton();
+
+followBtn.onclick = async (event) => {
+  event.stopPropagation();
+  followBtn.disabled = true;
+
+  try {
+    await sendInteraction(
+      isFollowing ? "unfollow" : "follow",
+      { target_user_id: item.user_id }
+    );
+    isFollowing = !isFollowing;
+    updateFollowButton();
+  } catch (error) {
+    alert("Follow failed: " + error.message);
+  }
+
+  followBtn.disabled = false;
+};
+
+creator.appendChild(followBtn);
+info.append(creator, caption);
    const actions=document.createElement("div");
    actions.className="video-actions";
 
