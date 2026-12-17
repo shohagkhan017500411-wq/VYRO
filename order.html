@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Place Order - VYRO</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#0d1018;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+header{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding:20px 16px;
+  border-bottom:1px solid #252b38;
+}
+.back{color:white;text-decoration:none;font-size:25px}
+header h2{margin:0;font-size:21px}
+.container{max-width:500px;margin:auto;padding:20px 15px}
+.card{
+  background:#191f2c;
+  border:1px solid #30394b;
+  border-radius:16px;
+  padding:20px;
+}
+h3{margin:0 0 20px;font-size:20px}
+.label{
+  display:block;
+  color:#b8c2d5;
+  font-size:14px;
+  margin:18px 0 8px;
+}
+.value{
+  background:#101621;
+  border:1px solid #30394b;
+  border-radius:10px;
+  padding:14px;
+  font-size:16px;
+}
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #30394b;
+  border-radius:10px;
+  background:#101621;
+  color:white;
+  font-size:15px;
+  outline:none;
+}
+input:focus{border-color:#756cff}
+.total{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:25px;
+  padding-top:18px;
+  border-top:1px solid #30394b;
+  font-size:17px;
+}
+.total strong{color:#69e6b1;font-size:23px}
+button{
+  width:100%;
+  padding:15px;
+  margin-top:22px;
+  border:0;
+  border-radius:10px;
+  background:#6b63ff;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.5}
+#message{
+  margin-top:15px;
+  text-align:center;
+  color:#ff7777;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="back" href="buy-menu.html">‹</a>
+  <h2>Place Order</h2>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h3>Order Details</h3>
+
+    <span class="label">Package Type</span>
+    <div class="value" id="type">-</div>
+
+    <span class="label">Selected Package</span>
+    <div class="value" id="package">-</div>
+
+    <div id="durationBox" style="display:none">
+      <span class="label">Duration</span>
+      <div class="value" id="duration">-</div>
+    </div>
+
+    <div id="linkBox" style="display:none">
+      <label class="label" for="postLink">Post Link / Video Link</label>
+      <input id="postLink" type="url" placeholder="Enter your post or video link">
+    </div>
+
+    <div class="total">
+      <span>Total Amount</span>
+      <strong id="price">৳0</strong>
+    </div>
+
+    <button id="confirmBtn" onclick="confirmOrder()">Confirm Order</button>
+    <div id="message"></div>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+
+const type = params.get("type") || "";
+const packageName = params.get("package") || "";
+const price = Number(params.get("price"));
+const days = Number(params.get("days"));
+
+const allowed = {
+  "Premium": {
+    "1 Week Premium": {price:500,days:7},
+    "2 Weeks Premium": {price:1000,days:14}
+  },
+  "Likes": {
+    "2,000 Likes": {price:400,days:0},
+    "4,000 Likes": {price:800,days:0}
+  },
+  "Views": {
+    "10,000 Views": {price:200,days:0},
+    "20,000 Views": {price:400,days:0}
+  }
+};
+
+const selected = allowed[type]?.[packageName];
+
+if(!selected || selected.price !== price || selected.days !== days){
+  document.querySelector(".card").innerHTML =
+    "<h3>Invalid Package</h3><p>Please select a package again.</p><button onclick=\"location.href='buy-menu.html'\">Back to Packages</button>";
+}else{
+  document.getElementById("type").textContent = type;
+  document.getElementById("package").textContent = packageName;
+  document.getElementById("price").textContent = "৳" + price;
+
+  if(type === "Premium"){
+    document.getElementById("durationBox").style.display = "block";
+    document.getElementById("duration").textContent = days + " Days";
+  }else{
+    document.getElementById("linkBox").style.display = "block";
+  }
+}
+
+function confirmOrder(){
+  if(!selected) return;
+
+  if(type === "Likes" || type === "Views"){
+    const link = document.getElementById("postLink").value.trim();
+
+    if(!link){
+      document.getElementById("message").textContent =
+        "Please enter your Post Link / Video Link.";
+      return;
+    }
+
+    try{
+      const url = new URL(link);
+      if(url.protocol !== "https:" && url.protocol !== "http:"){
+        throw new Error();
+      }
+    }catch(e){
+      document.getElementById("message").textContent =
+        "Please enter a valid link.";
+      return;
+    }
+  }
+
+  document.getElementById("message").textContent =
+    "Order system is not connected yet. No money has been deducted.";
+}
+</script>
+
+</body>
+</html>
