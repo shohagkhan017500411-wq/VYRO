@@ -28,45 +28,81 @@ body{font-family:Arial,sans-serif;background:#f5f5f5;color:#111}
 </header>
 
 <main class="container">
-<div class="heading">Menu</div>
+<div class="heading" id="heading">Menu</div>
 
 <a class="menu-item" href="balance.html">
 <div class="menu-icon">💰</div>
-<span>Balance</span>
+<span data-key="balance">Balance</span>
 <span class="arrow">›</span>
 </a>
 
 <a class="menu-item" href="qr.html">
 <div class="menu-icon">▦</div>
-<span>Your QR Code</span>
+<span data-key="qr">Your QR Code</span>
 <span class="arrow">›</span>
 </a>
 
 <a class="menu-item" href="language.html">
 <div class="menu-icon">🌐</div>
-<span>Language</span>
+<span data-key="language">Language</span>
 <span class="arrow">›</span>
 </a>
 
 <a class="menu-item" href="buy-menu.html">
 <div class="menu-icon">🛍️</div>
-<span>Buy</span>
+<span data-key="buy">Buy</span>
 <span class="arrow">›</span>
 </a>
 
 <a class="menu-item" href="support.html">
 <div class="menu-icon">🆘</div>
-<span>Support</span>
+<span data-key="support">Support</span>
 <span class="arrow">›</span>
 </a>
 
 <a class="menu-item logout" href="#" onclick="logoutUser();return false;">
 <div class="menu-icon">🚪</div>
-<span>Log Out</span>
+<span data-key="logout">Log Out</span>
 <span class="arrow">›</span>
 </a>
-
 </main>
+
+<script>
+const translations = {
+en:{
+menu:"Menu",balance:"Balance",qr:"Your QR Code",
+language:"Language",buy:"Buy",support:"Support",logout:"Log Out",
+confirm:"Are you sure you want to log out?"
+},
+bn:{
+menu:"মেনু",balance:"ব্যালেন্স",qr:"আপনার QR কোড",
+language:"ভাষা",buy:"কিনুন",support:"সাপোর্ট",logout:"লগ আউট",
+confirm:"আপনি কি লগ আউট করতে চান?"
+},
+ar:{
+menu:"القائمة",balance:"الرصيد",qr:"رمز QR الخاص بك",
+language:"اللغة",buy:"شراء",support:"الدعم",logout:"تسجيل الخروج",
+confirm:"هل تريد تسجيل الخروج؟"
+},
+hi:{
+menu:"मेन्यू",balance:"बैलेंस",qr:"आपका QR कोड",
+language:"भाषा",buy:"खरीदें",support:"सहायता",logout:"लॉग आउट",
+confirm:"क्या आप लॉग आउट करना चाहते हैं?"
+}
+};
+
+const lang=localStorage.getItem("vyro_language")||"en";
+const words=translations[lang]||translations.en;
+
+document.getElementById("heading").textContent=words.menu;
+document.querySelectorAll("[data-key]").forEach(el=>{
+el.textContent=words[el.dataset.key];
+});
+
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+window.logoutConfirm=words.confirm;
+</script>
 
 <script type="module">
 import {getAuth,signOut}
@@ -75,22 +111,22 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 const firebaseConfig = {
- apiKey:"AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
- authDomain:"bd-top-up-7cc7b.firebaseapp.com",
- projectId:"bd-top-up-7cc7b",
- storageBucket:"bd-top-up-7cc7b.firebasestorage.app",
- messagingSenderId:"106650467176",
- appId:"1:106650467176:web:204865206e7a9e3ad2b4dd"
+apiKey:"AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
+authDomain:"bd-top-up-7cc7b.firebaseapp.com",
+projectId:"bd-top-up-7cc7b",
+storageBucket:"bd-top-up-7cc7b.firebasestorage.app",
+messagingSenderId:"106650467176",
+appId:"1:106650467176:web:204865206e7a9e3ad2b4dd"
 };
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 
 window.logoutUser=async function(){
- if(confirm("Are you sure you want to log out?")){
-  await signOut(auth);
-  location.href="index.html";
- }
+if(confirm(window.logoutConfirm)){
+await signOut(auth);
+location.href="index.html";
+}
 };
 </script>
 </body>
