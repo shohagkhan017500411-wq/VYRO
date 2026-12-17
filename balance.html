@@ -148,10 +148,25 @@ gap:8px;background:#f5f5f5;padding:12px;border-radius:10px;margin-top:10px}
 </div>
 
 </main>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-let selectedAmount = 0;
-let selectedMethod = "";
+if (!firebase.apps.length) {
+ firebase.initializeApp({
+  apiKey:"AIzaSyD3inLSPyOyO1vmPJO-gY99ktzdgP58UiU",
+  authDomain:"bd-top-up-7cc7b.firebaseapp.com",
+  projectId:"bd-top-up-7cc7b",
+  storageBucket:"bd-top-up-7cc7b.firebasestorage.app",
+  messagingSenderId:"106650467176",
+  appId:"1:106650467176:web:204865206e7a9e3ad2b4dd"
+ });
+}
+
+const vyroAuth=firebase.auth();
+const VYRO_API="https://gkpcyicpssvjaguwpufh.supabase.co/functions/v1/vyro-upload";
+
+let selectedAmount=0;
+let selectedMethod="";
 
 function showPage(pageId){
  document.querySelectorAll(".container > div").forEach(page=>{
@@ -161,44 +176,29 @@ function showPage(pageId){
 }
 
 function setAmount(amount,button){
- selectedAmount = amount;
- document.getElementById("amountInput").value = amount;
-
- document.querySelectorAll(".amount-btn").forEach(btn=>{
-  btn.classList.remove("active");
- });
+ selectedAmount=amount;
+ document.getElementById("amountInput").value=amount;
+ document.querySelectorAll(".amount-btn").forEach(btn=>btn.classList.remove("active"));
  button.classList.add("active");
 }
 
 function continuePayment(){
- const amount = Number(document.getElementById("amountInput").value);
-
- if(!amount || amount < 1){
-  alert("Please enter a valid amount.");
+ const amount=Number(document.getElementById("amountInput").value);
+ if(!amount||amount<1||amount>50000){
+  alert("Enter an amount between ৳1 and ৳50,000.");
   return;
  }
-
- selectedAmount = amount;
- document.getElementById("selectedAmount").innerText =
-  "৳ " + amount.toFixed(2);
-
+ selectedAmount=amount;
+ document.getElementById("selectedAmount").innerText="৳ "+amount.toFixed(2);
  showPage("methodPage");
 }
 
 function chooseMethod(method){
- selectedMethod = method;
-
- document.getElementById("paymentTitle").innerText =
-  method + " Payment";
-
- document.getElementById("paymentAmount").innerText =
-  "৳ " + selectedAmount.toFixed(2);
-
- document.getElementById("paymentNumber").innerText =
-  "01793798125";
-
- document.getElementById("trxInput").value = "";
-
+ selectedMethod=method;
+ document.getElementById("paymentTitle").innerText=method+" Payment";
+ document.getElementById("paymentAmount").innerText="৳ "+selectedAmount.toFixed(2);
+ document.getElementById("paymentNumber").innerText="01793798125";
+ document.getElementById("trxInput").value="";
  showPage("paymentPage");
 }
 
@@ -208,16 +208,58 @@ function copyNumber(){
  .catch(()=>alert("Copy failed. Number: 01793798125"));
 }
 
-function confirmPayment(){
- const trx = document.getElementById("trxInput").value.trim();
-
- if(!trx){
-  alert("Please enter your Transaction ID.");
+async function confirmPayment(){
+ const trx=document.getElementById("trxInput").value.trim();
+ if(trx.length<4){
+  alert("Enter a valid Transaction ID.");
   return;
  }
 
- alert("Payment request is not connected to the VYRO admin system yet. No money has been added.");
+ const user=vyroAuth.currentUser;
+ if(!user){
+  alert("Please sign in to VYRO first.");
+  return;
+ }
+
+ const button=document.querySelector("#paymentPage .main-btn");
+ button.disabled=true;
+ button.textContent="Submitting...";
+
+ try{
+  const token=await user.getIdToken(true);
+  const response=await fetch(VYRO_API,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+token
+   },
+   body:JSON.stringify({
+    action:"add_money_request",
+    amount:selectedAmount,
+    payment_method:selectedMethod,
+    trx_id:trx,
+    user_name:user.displayName||"",
+    user_email:user.email||""
+   })
+  });
+
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||"Request failed");
+
+  alert("Request submitted! Admin will verify your payment. Balance will update only after approval.");
+  document.getElementById("trxInput").value="";
+  showPage("balancePage");
+
+ }catch(error){
+  alert("Error: "+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent="Confirm Payment";
+ }
 }
+</script>
+</body>
+ </html>
 </script>
 
 </body>
